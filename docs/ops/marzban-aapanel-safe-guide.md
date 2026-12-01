@@ -47,7 +47,7 @@ ss -tulpn | grep -E ':80 |:443 |:8000 |:2087 |:2053 |:8443 |:62050 '
 | الدور | منفذ مقترح على الـ Host | ملاحظة |
 |------|-------------------------|--------|
 | لوحة Marzban / API | `127.0.0.1:18000` → داخل الحاوية `8000` | مربوط على localhost فقط (أأمن) |
-| مثال inbound تجربة (لاحقاً) | `18443` أو `2087` | **مش** 443 عشان ما يتعارضش مع المواقع |
+| VLESS TCP REALITY (تجربة MUQTAREN) | `8443` | SNI `ea.com` — تأكد إنه فاضي قبل النشر؛ **مش** 443 |
 
 ### 1.3 Docker شغال
 
@@ -75,12 +75,16 @@ cd /opt/muqtaren-marzban
 sudo git clone --depth 1 https://github.com/Sayedmo7i/miqtarin-VPN.git /tmp/miqtarin-VPN
 sudo cp -a /tmp/miqtarin-VPN/deploy/marzban/. /opt/muqtaren-marzban/
 sudo cp /tmp/miqtarin-VPN/scripts/marzban/smoke-api.sh /opt/muqtaren-marzban/
-sudo chmod +x /opt/muqtaren-marzban/smoke-api.sh
+sudo chmod +x /opt/muqtaren-marzban/smoke-api.sh \
+  /opt/muqtaren-marzban/ensure-vless-reality-inbound.sh
+sudo mkdir -p /opt/muqtaren-marzban/data /opt/muqtaren-marzban/secrets
+sudo chmod 700 /opt/muqtaren-marzban/secrets
 ```
 
 ### الطريقة ب — رفع يدوي
 
-ارفع محتويات `deploy/marzban/` من جهازك إلى `/opt/muqtaren-marzban/` عبر **Files** في aaPanel (ملفات: `docker-compose.yml`, `.env.example`).
+ارفع محتويات `deploy/marzban/` من جهازك إلى `/opt/muqtaren-marzban/` عبر **Files** في aaPanel  
+(ملفات: `docker-compose.yml`, `.env.example`, `ensure-vless-reality-inbound.sh`, `xray_config.vless-reality.example.json`, `README.md`).
 
 ---
 
@@ -100,12 +104,14 @@ UVICORN_PORT=8000
 SUDO_USERNAME=marzban_admin
 SUDO_PASSWORD=ضع-كلمة-مرور-قوية-هنا
 DOCS=True
+# لازم جوه مجلد البيانات المربوط — وإلا الـ inbound يضيع مع recreate
+XRAY_JSON=/var/lib/marzban/xray_config.json
 SQLALCHEMY_DATABASE_URL=sqlite:////var/lib/marzban/db.sqlite3
 ```
 
-**لا تضع** نفس كلمات مرور قواعد بيانات مواقعك. دي قاعدة SQLite داخل Volume Docker منفصل.
+**لا تضع** نفس كلمات مرور قواعد بيانات مواقعك. دي قاعدة SQLite داخل `./data` على الهوست.
 
-حدّث `docker-compose.yml` ليكون **آمن على aaPanel** (localhost + اسم حاوية واضح):
+حدّث `docker-compose.yml` ليكون **آمن على aaPanel** (localhost للوحة + منفذ Reality منفصل):
 
 ```yaml
 # /opt/muqtaren-marzban/docker-compose.yml
@@ -120,14 +126,12 @@ services:
     # مهم: ربط اللوحة على localhost فقط — المواقع على 80/443 مش بتتأثر
     ports:
       - "127.0.0.1:18000:8000"
+      - "8443:8443"   # VLESS TCP REALITY فقط — مش 443
     volumes:
-      - muqtaren_marzban_data:/var/lib/marzban
-    # شبكة افتراضية جديدة للمشروع — مش منضم لشبكات الحاويات الأخرى إلا لو ربطت عمدًا
+      # bind mount تحت /opt/muqtaren-marzban/data — يثبت xray_config عبر recreate
+      - ./data:/var/lib/marzban
     networks:
       - muqtaren_marzban_net
-
-volumes:
-  muqtaren_marzban_data:
 
 networks:
   muqtaren_marzban_net:
@@ -138,9 +142,9 @@ networks:
 
 1. **`127.0.0.1:18000`** مش بيستبدل 80/443 — Nginx مواقعك زي ما هو.
 2. **`container_name` و `name` خاصين** — مش هيتسمّوا فوق حاوية موجودة.
-3. **Volume باسم جديد** — مش بيمسح volumes تانية.
+3. **`./data` تحت `/opt/muqtaren-marzban` فقط** — مش بيمسح volumes أو مواقع تانية.
 4. **شبكة Docker منفصلة** — مش بتتصل لوحدها بمواقعك أو MariaDB المواقع.
-
+5. **منفذ `8443` للنفق فقط** — لو مستخدم عندك، غيّره في compose + Reality inbound معًا؛ متلمسش 80/443.
 ---
 
 ## 4. التشغيل من aaPanel بدون لمس المشاريع
@@ -233,7 +237,63 @@ MARZBAN_PASSWORD=...
 
 ---
 
-## 7. إيقاف / حذف التجربة بدون ضرر للمواقع
+## 7. VLESS TCP REALITY ثابت عبر recreate (مهم للتجربة)
+
+### 7.1 ليه الـ inbound كان يضيع؟
+
+لو `XRAY_JSON` مش جوّه المجلد المربوط (`/var/lib/marzban/...` → `./data`)، Marzban بيكتب `xray_config.json` جوه طبقة الحاوية.  
+`docker compose up -d --force-recreate` يبدّل الحاوية → **الـ VLESS يختفي** حتى لو قاعدة SQLite فضلت.
+
+### 7.2 بعد أول `up -d` — زرع / تأكيد الـ inbound
+
+على السيرفر (من `/opt/muqtaren-marzban` فقط):
+
+```bash
+cd /opt/muqtaren-marzban
+# يقرأ SUDO_* من .env — متطبعش كلمة المرور في الشات
+./ensure-vless-reality-inbound.sh
+```
+
+السكربت يعمل:
+
+1. يولّد (أو يعيد استخدام) مفاتيح Reality في `secrets/reality.env` بصلاحية `600` — **متترفعش للـ git**.
+2. يزرع `data/xray_config.json` من القالب لو الملف فاضي (منفذ `8443`، SNI `ea.com`).
+3. لو اللوحة شغّالة و VLESS ناقص: يدمج الـ inbound عبر `PUT /api/core/config`.
+4. يتحقق: `GET /api/inbounds` فيه `vless` → في Create User يظهر VLESS.
+
+مفاتيح Reality الخاصة **ما تتلصقش** في Issues / PRs / الشات. المفتاح العام فقط يجوز ذكره في ملاحظات التشغيل عند الحاجة.
+
+### 7.3 تحقق بعد recreate
+
+```bash
+cd /opt/muqtaren-marzban
+docker compose up -d --force-recreate
+# استنى جاهزية اللوحة ثم:
+./ensure-vless-reality-inbound.sh
+```
+
+تحقق يدوي (من السيرفر أو عبر SSH tunnel) — **بدون** طباعة كلمة مرور الأدمن في السجلّات العامة:
+
+```bash
+# احصل على توكن محليًا ثم:
+curl -sS -H "Authorization: Bearer ${TOKEN}" \
+  http://127.0.0.1:18000/api/inbounds
+```
+
+المطلوب: الاستجابة تتضمن مفتاح/قائمة `vless`. بعدها من اللوحة: **Create User** → بروكسي VLESS قابل للاختيار.
+
+### 7.4 ما تعملوش
+
+| غلط | ليه |
+|-----|-----|
+| `docker compose down -v` | يمسح `./data` بما فيها Reality و SQLite |
+| مسح `XRAY_JSON=...` من `.env` | رجوع لمسار جوه الحاوية → ضياع بعد recreate |
+| تعديل vhost موقع في aaPanel عشان 8443 | خارج نطاق التجربة؛ افتح المنفذ في Firewall فقط إن لزم |
+| لمس حاويات `t3code` / مشاريع تانية | ممنوع — اشتغل دائمًا من `/opt/muqtaren-marzban` |
+
+---
+
+## 8. إيقاف / حذف التجربة بدون ضرر للمواقع
 
 ### إيقاف مؤقت
 
@@ -255,27 +315,28 @@ docker compose up -d
 ```bash
 cd /opt/muqtaren-marzban
 docker compose down
-# لو عايز تمسح بيانات Marzban كمان:
-# docker compose down -v
+# بيانات التجربة في ./data و ./secrets — dow دون -v يحافظ عليها
+# تجنّب: docker compose down -v  (يمسح VLESS Reality + SQLite)
 ```
 
 هذا **ما يحذفش** مواقع `/www/wwwroot` ولا حاويات `t3code` وغيرها.
 
 ---
 
-## 8. أخطاء شائعة وما تعملوش
+## 9. أخطاء شائعة وما تعملوش
 
 | غلط | ليه خطر | البديل |
 |-----|---------|--------|
-| ربط Marzban على `:80` أو `:443` | يضرب مواقع Nginx | استخدم `127.0.0.1:18000` |
+| ربط Marzban على `:80` أو `:443` | يضرب مواقع Nginx | استخدم `127.0.0.1:18000` + `8443` للنفق |
 | وضع الملفات داخل `/www/wwwroot/موقع` | اختلاط مع الموقع / نشر بالغلط | `/opt/muqtaren-marzban` |
 | `docker compose down` من مجلد مشروع تاني | ممكن يوقف حاويات المشروع ده | اشتغل دائمًا من `/opt/muqtaren-marzban` |
 | تعديل إعدادات موقع موجود عشان Marzban | لمس إنتاج شغّال | استخدم SSH tunnel للوحة |
 | فتح لوحة Marzban على الإنترنت بدون حماية | اختراق لوحة الأدمن | localhost + SSH أو لاحقًا دومين فرعي + HTTPS منفصل |
+| نسيان `XRAY_JSON` تحت `./data` | ضياع VLESS بعد recreate | اتبع §7 + `ensure-vless-reality-inbound.sh` |
 
 ---
 
-## 9. متى تنقل لسيرفر VPN منفصل؟
+## 10. متى تنقل لسيرفر VPN منفصل؟
 
 انقل لما:
 
@@ -287,9 +348,8 @@ docker compose down
 
 ---
 
-## 10. ملخص خطوات من سطرين
+## 11. ملخص خطوات من سطرين
 
-1. مجلد `/opt/muqtaren-marzban` + compose مربوط على **`127.0.0.1:18000`** فقط.  
-2. `docker compose up -d` ثم SSH tunnel → لوحة على جهازك → `smoke-api.sh`.  
+1. مجلد `/opt/muqtaren-marzban` + لوحة على **`127.0.0.1:18000`** + Reality على **`8443`** + `XRAY_JSON` تحت `./data`.  
+2. `docker compose up -d` → `./ensure-vless-reality-inbound.sh` → تحقق `GET /api/inbounds` فيه `vless`.  
 3. مواقع 80/443 والحاويات القديمة **متتلمّسش**.
-EOF

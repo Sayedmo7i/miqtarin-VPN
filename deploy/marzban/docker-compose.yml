@@ -3,11 +3,16 @@
 #
 # Usage:
 #   cd /opt/muqtaren-marzban   # or deploy/marzban in this repo
-#   cp .env.example .env      # set SUDO_PASSWORD
+#   cp .env.example .env      # set SUDO_PASSWORD; keep XRAY_JSON under the volume
+#   mkdir -p data secrets && chmod 700 secrets
 #   docker compose up -d
+#   ./ensure-vless-reality-inbound.sh   # seed/verify VLESS TCP REALITY (8443, SNI ea.com)
 #   # Dashboard only on localhost — does NOT bind 80/443
 #   ssh -L 18000:127.0.0.1:18000 user@server
 #   open http://127.0.0.1:18000/dashboard/
+#
+# Durability: xray_config.json + SQLite live in ./data (bind-mounted).
+# Prefer `docker compose up -d --force-recreate` — never `down -v` unless wiping trial data.
 
 name: muqtaren-marzban
 
@@ -20,13 +25,13 @@ services:
     ports:
       # Host localhost:18000 → container 8000 (avoids Nginx sites on 80/443)
       - "127.0.0.1:18000:8000"
+      # VLESS TCP REALITY inbound (trial Connection Profile)
+      - "8443:8443"
     volumes:
-      - muqtaren_marzban_data:/var/lib/marzban
+      # Bind mount so core config survives recreate and is inspectable under /opt/muqtaren-marzban/data
+      - ./data:/var/lib/marzban
     networks:
       - muqtaren_marzban_net
-
-volumes:
-  muqtaren_marzban_data:
 
 networks:
   muqtaren_marzban_net:
