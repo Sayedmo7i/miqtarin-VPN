@@ -47,10 +47,11 @@ See `apps/api/.env.example` and `apps/api/config/marzban.php`.
 
 ## Live smoke (ops)
 
-After configuring App Host env vars for `https://marzban.muqtaren.com`:
+Deploy App Host first: [app-host-deploy.md](./app-host-deploy.md). Then set env vars (`MARZBAN_BASE_URL=https://marzban.muqtaren.com`, `MARZBAN_ADMIN_USER`, `MARZBAN_ADMIN_PASS`, `MARZBAN_VLESS_INBOUNDS`):
 
-1. Confirm the VLESS Reality inbound exists on the VPN Host (tag must match `MARZBAN_VLESS_INBOUNDS`; SNI `ea.com`). See [marzban-vpn-host.md](./marzban-vpn-host.md) and inbound durability work under the post-MVP epic.
-2. Run Marzban API smoke: `scripts/marzban/smoke-api.sh` with:
+1. Confirm App Host HTTPS + Sanctum: `APP_BASE_URL=https://YOUR_APP_HOST ./scripts/app-host/smoke-https.sh`.
+2. Confirm the VLESS Reality inbound exists on the VPN Host (tag must match `MARZBAN_VLESS_INBOUNDS`; SNI `ea.com`). See [marzban-vpn-host.md](./marzban-vpn-host.md).
+3. Run Marzban API smoke:
 
    ```bash
    export MARZBAN_BASE_URL=https://marzban.muqtaren.com
@@ -59,7 +60,7 @@ After configuring App Host env vars for `https://marzban.muqtaren.com`:
    ./scripts/marzban/smoke-api.sh
    ```
 
-3. Purchase a package via API for a test user; confirm Marzban user `mq_{id}` shows matching `data_limit`, `expire`, and `inbounds.vless` includes `VLESS TCP REALITY`.
-4. Queue a second package, expire or exhaust the first, advance queue; confirm the **same** Marzban username updates to the new package limits (not a second user).
+4. Purchase a package via API for a test user; confirm Marzban user `mq_{id}` shows matching `data_limit`, `expire`, and `inbounds.vless` includes `VLESS TCP REALITY`.
+5. Queue a second package, expire or exhaust the first, advance queue; confirm the **same** Marzban username updates to the new package limits (not a second user).
 
 PHPUnit never hits a live panel — use `Http::fake` around `MarzbanPanelGateway` and `FakePanelGateway` assertions in `PanelGatewaySyncTest` and purchase/queue paths in `StoreEntitlementTest`.

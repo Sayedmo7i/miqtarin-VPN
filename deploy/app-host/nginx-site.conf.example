@@ -1,0 +1,54 @@
+# Example Nginx site for MUQTAREN VPN App Host (Laravel apps/api).
+# Copy into aaPanel site config or /etc/nginx/sites-available/ — do NOT overwrite
+# unrelated sites. Adjust paths, PHP-FPM socket, and server_name for your host.
+#
+# Suggested public hostname: api.muqtaren.com (operator choice; ADR 0011 App Host)
+# VPN panel stays on a separate host/domain (e.g. https://marzban.muqtaren.com).
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.muqtaren.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name api.muqtaren.com;
+
+    # aaPanel / Let's Encrypt typically manage these paths:
+    # ssl_certificate     /www/server/panel/vhost/cert/api.muqtaren.com/fullchain.pem;
+    # ssl_certificate_key /www/server/panel/vhost/cert/api.muqtaren.com/privkey.pem;
+
+    root /www/wwwroot/muqtaren-api/apps/api/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 16M;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_pass unix:/tmp/php-cgi-83.sock; # aaPanel PHP 8.3 — adjust
+        fastcgi_read_timeout 120;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+
+    access_log /www/wwwlogs/muqtaren-api.access.log;
+    error_log  /www/wwwlogs/muqtaren-api.error.log;
+}

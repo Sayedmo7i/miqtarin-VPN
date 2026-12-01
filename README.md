@@ -26,6 +26,7 @@ php artisan serve
 
 - Health (JSON): `GET http://127.0.0.1:8000/api/health` → `{"status":"ok","service":"muqtaren-vpn"}`
 - Laravel built-in check: `GET http://127.0.0.1:8000/up`
+- **Production App Host** (aaPanel site or separate VPS, separate from Marzban): [`docs/ops/app-host-deploy.md`](docs/ops/app-host-deploy.md) · smoke: `scripts/app-host/smoke-https.sh`
 
 ### Mobile (`apps/mobile`)
 

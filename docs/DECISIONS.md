@@ -26,5 +26,5 @@ Status: planning — spec + ticket breakdown in progress.
 
 ## Deferred (not blocking shared understanding)
 
-- Public domain / API hostname — ops when deploying App Host.
+- Public domain / API hostname — ops when deploying App Host (runbook: `docs/ops/app-host-deploy.md`; suggested `api.muqtaren.com`).
 - First Package catalog prices — Admin content, not architecture.
