@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-01T07:50:53.409932Z",
+  "task": "Publish MVP tickets to GitHub Issues",
+  "domain": "planning / to-tickets",
+  "phasesExecuted": [
+    11,
+    12,
+    14
+  ],
+  "skillsRead": [
+    "mo7i",
+    "to-tickets"
+  ],
+  "toolsCalled": [
+    "gh issue create",
+    "gh label create",
+    "Shell"
+  ],
+  "gapReport": "no gap",
+  "status": "PASS",
+  "artifacts": {
+    "epic": 1,
+    "tickets": "2-17"
+  }
+}

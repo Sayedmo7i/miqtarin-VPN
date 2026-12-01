@@ -1,0 +1,57 @@
+<?php
+
+use App\Http\Controllers\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Admin\RechargeController as AdminRechargeController;
+use App\Http\Controllers\Admin\OpsController as AdminOpsController;
+use App\Http\Controllers\Admin\SmsLogController as AdminSmsLogController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EntitlementController;
+use App\Http\Controllers\ExportProfileController;
+use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\MeEmailController;
+use App\Http\Controllers\MePhoneController;
+use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\RechargeController;
+use App\Http\Controllers\StoreController;
+use App\Http\Controllers\WalletController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'service' => 'muqtaren-vpn',
+    ]);
+});
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect']);
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/me/email', [MeEmailController::class, 'update']);
+    Route::put('/me/email', [MeEmailController::class, 'update']);
+    Route::post('/me/phone/request-otp', [MePhoneController::class, 'requestOtp']);
+    Route::post('/me/phone/verify-otp', [MePhoneController::class, 'verifyOtp']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/packages', [PackageCatalogController::class, 'index']);
+    Route::get('/wallet', [WalletController::class, 'show']);
+    Route::post('/recharges', [RechargeController::class, 'store']);
+    Route::post('/store/purchase', [StoreController::class, 'purchase']);
+    Route::get('/entitlements', [EntitlementController::class, 'index']);
+    Route::get('/export-profile', [ExportProfileController::class, 'show']);
+    Route::get('/entitlements/active/export', [ExportProfileController::class, 'show']);
+});
+
+Route::middleware(['auth:sanctum', 'admin'])
+    ->prefix('admin')
+    ->group(function () {
+        Route::apiResource('packages', AdminPackageController::class);
+        Route::get('recharges', [AdminRechargeController::class, 'index']);
+        Route::post('recharges/{recharge}/approve', [AdminRechargeController::class, 'approve']);
+        Route::post('recharges/{recharge}/reject', [AdminRechargeController::class, 'reject']);
+        Route::get('sms-logs', [AdminSmsLogController::class, 'index']);
+        Route::get('ops/sms-bridge', [AdminOpsController::class, 'smsBridge']);
+        Route::get('ops/panel-sync', [AdminOpsController::class, 'panelSync']);
+    });

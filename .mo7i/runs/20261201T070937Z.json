@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-01T07:09:37.857607Z",
+  "task": "Settle Q7 queue + Q8 package-owned profiles; grill round 5",
+  "domain": "product-planning / domain-modeling",
+  "phasesExecuted": [
+    11,
+    14
+  ],
+  "skillsRead": [
+    "mo7i",
+    "grilling",
+    "domain-modeling",
+    "muqtaren-brand"
+  ],
+  "toolsCalled": [
+    "StrReplace",
+    "Write",
+    "Shell"
+  ],
+  "gapReport": "no gap for this planning round",
+  "status": "IN_PROGRESS",
+  "decisions": {
+    "entitlements": "queue-one-active",
+    "connectionProfile": "per-package"
+  }
+}

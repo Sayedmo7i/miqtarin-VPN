@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreRechargeRequest;
+use App\Http\Resources\RechargeRequestResource;
+use App\Services\SmsBridge\RechargeRequestService;
+use Illuminate\Http\JsonResponse;
+
+class RechargeController extends Controller
+{
+    public function __construct(
+        private readonly RechargeRequestService $rechargeService,
+    ) {}
+
+    public function store(StoreRechargeRequest $request): JsonResponse
+    {
+        $result = $this->rechargeService->createForUser(
+            $request->user(),
+            $request->validated(),
+        );
+
+        return response()->json([
+            'recharge' => new RechargeRequestResource($result['recharge']),
+            'auto_approved' => $result['auto_approved'],
+        ], 201);
+    }
+}

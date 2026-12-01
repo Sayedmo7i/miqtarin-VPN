@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-01T07:41:53.960386Z",
+  "task": "Install mattpocock + impeccable + anthropic design + pstack + T1 laravel/flutter; ADR flutter_sing_box",
+  "domain": "tooling / skill provisioning",
+  "phasesExecuted": [
+    5,
+    8,
+    9,
+    14
+  ],
+  "skillsInstalled": [
+    "mattpocock/*",
+    "impeccable",
+    "anthropics design set",
+    "backnotprop/pstack/*",
+    "laravel-specialist",
+    "laravel-security",
+    "flutter-* T1"
+  ],
+  "skillsRead": [
+    "mo7i",
+    "find-skills"
+  ],
+  "toolsCalled": [
+    "Shell",
+    "Write",
+    "npx skills add"
+  ],
+  "gapReport": "teach-impeccable not separately installable from pbakaus/impeccable (only skill name: impeccable); covered by impeccable skill commands if present",
+  "status": "PASS",
+  "skillCount": 114
+}

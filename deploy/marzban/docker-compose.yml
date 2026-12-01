@@ -1,0 +1,21 @@
+# MUQTAREN VPN — local / dev Marzban smoke (VPN Host pattern in production uses marzban.sh)
+# See docs/ops/marzban-vpn-host.md
+#
+# Usage:
+#   cd deploy/marzban
+#   cp .env.example .env   # edit SUDO_* for dev only
+#   docker compose up -d
+#   ../../scripts/marzban/smoke-api.sh
+
+services:
+  marzban:
+    image: gozargah/marzban:latest
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - marzban_lib:/var/lib/marzban
+
+volumes:
+  marzban_lib:

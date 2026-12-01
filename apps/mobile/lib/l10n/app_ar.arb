@@ -1,0 +1,155 @@
+{
+  "@@locale": "ar",
+  "appTitle": "مُقْتَرِن VPN",
+  "loginTitle": "تسجيل الدخول",
+  "registerTitle": "إنشاء حساب",
+  "username": "اسم المستخدم",
+  "password": "كلمة المرور",
+  "passwordConfirmation": "تأكيد كلمة المرور",
+  "loginAction": "دخول",
+  "registerAction": "تسجيل",
+  "noAccount": "ليس لديك حساب؟",
+  "hasAccount": "لديك حساب بالفعل؟",
+  "goRegister": "إنشاء حساب",
+  "goLogin": "تسجيل الدخول",
+  "homeGreeting": "مرحبًا",
+  "logout": "خروج",
+  "fieldRequired": "هذا الحقل مطلوب",
+  "fieldInvalid": "قيمة غير صالحة",
+  "authFailed": "بيانات الدخول غير صحيحة",
+  "genericError": "حدث خطأ، حاول مرة أخرى",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "navWallet": "المحفظة",
+  "navStore": "المتجر",
+  "navEntitlements": "الاشتراكات",
+  "walletBalanceTitle": "رصيد المحفظة",
+  "walletLedgerTitle": "ملخص الحركات",
+  "walletLedgerSummary": "تُسجَّل الإضافات عند اعتماد الشحن، وتُخصم عند شراء باقة من المتجر.",
+  "ledgerCreditHint": "إضافة: شحن معتمد عبر فودافون كاش أو إنستاباي",
+  "ledgerDebitHint": "خصم: شراء باقة VPN من المتجر",
+  "rechargeAction": "شحن الرصيد",
+  "rechargeTitle": "طلب شحن",
+  "rechargeIntro": "حوّل المبلغ من محفظتك أو إنستاباي، ثم أرسل بيانات التحويل. إذا وصلت رسالة الدفع مسبقًا قد يُعتمد الطلب فورًا.",
+  "rechargeGateway": "وسيلة الدفع",
+  "gatewayVodafone": "فودافون كاش",
+  "gatewayInstapay": "إنستاباي",
+  "rechargeGatewayId": "رقم بوابة الدفع",
+  "rechargeGatewayIdHint": "يأتي من الإدارة (مثال: 1)",
+  "rechargeSenderPhone": "رقم المحفظة المُرسِل",
+  "rechargePhoneInvalid": "أدخل رقمًا مصريًا بصيغة 01xxxxxxxxx",
+  "rechargeAmount": "المبلغ",
+  "rechargeGatewayCodePreview": "كود البوابة",
+  "rechargeSubmit": "إرسال طلب الشحن",
+  "rechargeApproved": "تم اعتماد شحن {amount} جنيه",
+  "@rechargeApproved": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "rechargePending": "طلب شحن {amount} جنيه قيد المراجعة",
+  "@rechargePending": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "backToWallet": "العودة للمحفظة",
+  "storeEmpty": "لا توجد باقات متاحة حاليًا",
+  "packageDays": "{days} يوم",
+  "@packageDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "packageTraffic": "{gb} جيجا",
+  "@packageTraffic": {
+    "placeholders": {
+      "gb": {
+        "type": "int"
+      }
+    }
+  },
+  "packageDevices": "{count} جهاز",
+  "@packageDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseAction": "شراء",
+  "purchaseConfirmTitle": "تأكيد الشراء",
+  "purchaseConfirmBody": "شراء «{name}» مقابل {price} جنيه؟",
+  "@purchaseConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseActive": "تم تفعيل الباقة",
+  "purchaseQueued": "الباقة في قائمة الانتظار (الترتيب {position})",
+  "@purchaseQueued": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "entitlementsActiveTitle": "اشتراك نشط",
+  "entitlementsQueuedTitle": "في الانتظار",
+  "entitlementsActiveEmpty": "لا يوجد اشتراك نشط",
+  "entitlementsQueuedEmpty": "لا توجد باقات في الانتظار",
+  "statusActive": "نشط",
+  "statusQueued": "انتظار",
+  "entitlementDuration": "المدة: {days} يوم",
+  "@entitlementDuration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "entitlementEndsAt": "ينتهي: {endsAt}",
+  "@entitlementEndsAt": {
+    "placeholders": {
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "entitlementQueuePosition": "ترتيب الانتظار: {position}",
+  "@entitlementQueuePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProfileAction": "نسخ رابط iOS / عميل خارجي",
+  "exportProfileShare": "مشاركة الرابط",
+  "exportProfileWarningTitle": "مسار بديل (iOS)",
+  "exportProfileWarningBody": "هذا الرابط لتطبيقات مثل v2raytun على iOS أو أنظمة لا تدعم الاتصال داخل التطبيق. على أندرويد وويندوز استخدم «اتصال» من التطبيق — هذا هو المسار الأساسي.",
+  "exportProfileConfirm": "نسخ الرابط",
+  "exportProfileCopied": "تم نسخ رابط التصدير",
+  "exportProfileFailed": "تعذّر جلب رابط التصدير",
+  "navConnect": "اتصال",
+  "connectTitle": "اتصال VPN",
+  "connectSubtitle": "يستخدم اشتراكك النشط تلقائيًا — بدون لصق رابط VLESS.",
+  "connectAction": "اتصال",
+  "disconnectAction": "قطع الاتصال",
+  "connectStatusConnected": "متصل",
+  "connectStatusDisconnected": "غير متصل",
+  "connectStatusConnecting": "جارٍ الاتصال…",
+  "connectStatusDisconnecting": "جارٍ قطع الاتصال…",
+  "connectUnsupportedPlatform": "الاتصال داخل التطبيق متاح على أندرويد وويندوز فقط"
+}

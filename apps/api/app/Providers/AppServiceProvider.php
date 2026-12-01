@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Providers;
+
+use App\Services\Panel\FakePanelGateway;
+use App\Services\Panel\MarzbanPanelGateway;
+use App\Services\Panel\PanelGateway;
+use App\Services\Wasender\FakeWasenderClient;
+use App\Services\Wasender\HttpWasenderClient;
+use App\Services\Wasender\WasenderClient;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        if ($this->app->environment('testing')) {
+            $this->app->singleton(FakeWasenderClient::class, fn () => new FakeWasenderClient);
+            $this->app->bind(WasenderClient::class, fn ($app) => $app->make(FakeWasenderClient::class));
+
+            $this->app->singleton(FakePanelGateway::class, fn () => new FakePanelGateway);
+            $this->app->bind(PanelGateway::class, fn ($app) => $app->make(FakePanelGateway::class));
+        } else {
+            $this->app->singleton(WasenderClient::class, HttpWasenderClient::class);
+            $this->app->singleton(PanelGateway::class, MarzbanPanelGateway::class);
+        }
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        //
+    }
+}
