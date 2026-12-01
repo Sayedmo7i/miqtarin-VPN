@@ -1,21 +1,33 @@
-# MUQTAREN VPN — local / dev Marzban smoke (VPN Host pattern in production uses marzban.sh)
-# See docs/ops/marzban-vpn-host.md
+# MUQTAREN VPN — Marzban trial compose (safe alongside aaPanel sites)
+# See docs/ops/marzban-aapanel-safe-guide.md
 #
 # Usage:
-#   cd deploy/marzban
-#   cp .env.example .env   # edit SUDO_* for dev only
+#   cd /opt/muqtaren-marzban   # or deploy/marzban in this repo
+#   cp .env.example .env      # set SUDO_PASSWORD
 #   docker compose up -d
-#   ../../scripts/marzban/smoke-api.sh
+#   # Dashboard only on localhost — does NOT bind 80/443
+#   ssh -L 18000:127.0.0.1:18000 user@server
+#   open http://127.0.0.1:18000/dashboard/
+
+name: muqtaren-marzban
 
 services:
   marzban:
     image: gozargah/marzban:latest
+    container_name: muqtaren-marzban
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:8000:8000"
+      # Host localhost:18000 → container 8000 (avoids Nginx sites on 80/443)
+      - "127.0.0.1:18000:8000"
     volumes:
-      - marzban_lib:/var/lib/marzban
+      - muqtaren_marzban_data:/var/lib/marzban
+    networks:
+      - muqtaren_marzban_net
 
 volumes:
-  marzban_lib:
+  muqtaren_marzban_data:
+
+networks:
+  muqtaren_marzban_net:
+    name: muqtaren_marzban_net
