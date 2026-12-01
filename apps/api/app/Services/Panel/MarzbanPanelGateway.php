@@ -6,6 +6,7 @@ use App\Models\Entitlement;
 use App\Models\User;
 use App\Support\LogRedactor;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -18,6 +19,7 @@ class MarzbanPanelGateway implements PanelGateway
     {
         $marzbanUsername = $user->ensureMarzbanUsername();
         $payload = MarzbanUserPayloadBuilder::build(
+            $user,
             $marzbanUsername,
             $entitlement,
             config('marzban.default_inbounds', []),
@@ -53,6 +55,23 @@ class MarzbanPanelGateway implements PanelGateway
                 previous: $e,
             );
         }
+
+        $this->persistVlessUuidFromResponse($user, $response);
+    }
+
+    private function persistVlessUuidFromResponse(User $user, Response $response): void
+    {
+        $vlessId = data_get($response->json(), 'proxies.vless.id');
+
+        if (! is_string($vlessId) || $vlessId === '') {
+            return;
+        }
+
+        if ($user->marzban_vless_uuid === $vlessId) {
+            return;
+        }
+
+        $user->forceFill(['marzban_vless_uuid' => $vlessId])->save();
     }
 
     private function baseUrl(): string
