@@ -1,11 +1,41 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
+const ADMIN_PORT = Number(process.env.PLAYWRIGHT_ADMIN_PORT ?? 3112);
+const MOCK_API_PORT = Number(process.env.PLAYWRIGHT_ADMIN_API_PORT ?? 4022);
 const ADMIN_BASE_URL =
-  process.env.PLAYWRIGHT_BASE_URL ?? "http://admin.localhost:3112";
+  process.env.PLAYWRIGHT_ADMIN_URL ??
+  (process.env.PLAYWRIGHT_BASE_URL?.includes("admin.")
+    ? process.env.PLAYWRIGHT_BASE_URL
+    : `http://admin.localhost:${ADMIN_PORT}`);
 const CUSTOMER_BASE_URL =
-  process.env.PLAYWRIGHT_CUSTOMER_URL ?? "http://127.0.0.1:3112";
+  process.env.PLAYWRIGHT_CUSTOMER_URL ?? `http://127.0.0.1:${ADMIN_PORT}`;
 const MOCK_API_URL =
-  process.env.PLAYWRIGHT_MOCK_API_URL ?? "http://127.0.0.1:4022";
+  process.env.PLAYWRIGHT_MOCK_API_URL ?? `http://127.0.0.1:${MOCK_API_PORT}`;
+
+async function waitForHealth(url: string, timeoutMs = 60_000): Promise<void> {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+function killGroup(child: ChildProcess | null) {
+  if (!child?.pid) return;
+  try {
+    process.kill(-child.pid, "SIGTERM");
+  } catch {
+    child.kill("SIGTERM");
+  }
+}
 
 async function resetMockApi(request: Page["request"]) {
   await request.post(`${MOCK_API_URL}/__reset`);
@@ -17,7 +47,7 @@ async function loginAsAdmin(page: Page) {
   await page.getByLabel("اسم المستخدم", { exact: true }).fill("admin");
   await page.getByLabel("كلمة المرور", { exact: true }).fill("AdminPass123!");
   await page.getByRole("button", { name: "دخول المشرف" }).click();
-  await page.waitForURL(`${ADMIN_BASE_URL}/`);
+  await page.waitForURL(`${ADMIN_BASE_URL}/`, { timeout: 25_000 });
   await expect(
     page.getByRole("heading", { name: "لوحة التحكم", level: 1 }),
   ).toBeVisible();
@@ -25,6 +55,82 @@ async function loginAsAdmin(page: Page) {
 
 test.describe("Isolated Admin Console", () => {
   test.describe.configure({ mode: "serial" });
+
+  let mockApiProcess: ChildProcess | null = null;
+  let nextProcess: ChildProcess | null = null;
+
+  test.beforeAll(async ({}, testInfo) => {
+    testInfo.setTimeout(90_000);
+
+    let mockUp = false;
+    try {
+      const probe = await fetch(`${MOCK_API_URL}/health`);
+      mockUp = probe.ok;
+    } catch {
+      mockUp = false;
+    }
+
+    const webRoot = path.resolve(process.cwd());
+
+    if (!mockUp && !process.env.PLAYWRIGHT_SKIP_WEBSERVER) {
+      mockApiProcess = spawn(
+        process.execPath,
+        [path.join(webRoot, "tests/e2e/mock-admin-api.mjs")],
+        {
+          cwd: webRoot,
+          detached: true,
+          env: {
+            ...process.env,
+            MOCK_API_PORT: String(MOCK_API_PORT),
+          },
+          stdio: "pipe",
+        },
+      );
+      await waitForHealth(`${MOCK_API_URL}/health`, 30_000);
+    }
+
+    let webUp = false;
+    try {
+      const probe = await fetch(`${CUSTOMER_BASE_URL}/api/health`);
+      webUp = probe.ok;
+    } catch {
+      webUp = false;
+    }
+
+    if (!webUp && !process.env.PLAYWRIGHT_SKIP_WEBSERVER) {
+      const nextBin = path.join(webRoot, "node_modules", ".bin", "next");
+      nextProcess = spawn(nextBin, ["dev", "--turbopack", "-p", String(ADMIN_PORT)], {
+        cwd: webRoot,
+        detached: true,
+        env: {
+          ...process.env,
+          NODE_ENV: "development",
+          NEXT_DIST_DIR: ".next-e2e-admin",
+          API_BASE_URL: MOCK_API_URL,
+          SESSION_SECRET: "e2e-test-session-secret-more-than-32-chars",
+        },
+        stdio: "pipe",
+      });
+      await waitForHealth(`${CUSTOMER_BASE_URL}/api/health`, 75_000);
+      await Promise.all([
+        fetch(`${CUSTOMER_BASE_URL}/login`, {
+          headers: { "x-mq-host": "admin.vpn.muqtaren.com" },
+        }).catch(() => null),
+        fetch(`${CUSTOMER_BASE_URL}/`, {
+          headers: { "x-mq-host": "admin.vpn.muqtaren.com" },
+        }).catch(() => null),
+        fetch(`${CUSTOMER_BASE_URL}/recharges`, {
+          headers: { "x-mq-host": "admin.vpn.muqtaren.com" },
+        }).catch(() => null),
+      ]);
+    }
+  });
+
+  test.afterAll(async () => {
+    killGroup(nextProcess);
+    killGroup(mockApiProcess);
+    await new Promise((r) => setTimeout(r, 400));
+  });
 
   test.beforeEach(async ({ request }) => {
     await resetMockApi(request);
