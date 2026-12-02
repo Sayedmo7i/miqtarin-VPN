@@ -55,10 +55,24 @@
 
 ## UI Moments (Pattern Adaptations)
 
-- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`.
+- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`, and for the download ring and copy button in `apps/web/components/download/*`.
 - **Source:** [guanmo-ai/ui-moments](https://github.com/guanmo-ai/ui-moments).
 - **License:** [MIT License](https://opensource.org/license/mit).
 - **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS and `prefers-reduced-motion` support.
+
+## React Bits (Decrypted Text)
+
+- **Use:** Local hash reveal in `apps/web/components/download/decrypted-text.tsx`. The checksum is shown in full when `prefers-reduced-motion` is set.
+- **Source:** [DavidHDev/react-bits — DecryptedText](https://github.com/DavidHDev/react-bits/blob/main/src/content/TextAnimations/DecryptedText/DecryptedText.jsx) and [reactbits.dev/text-animations/decrypted-text](https://reactbits.dev/text-animations/decrypted-text).
+- **License:** [MIT License](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md).
+- **Notes:** Behavior ported locally. No package install and no runtime CDN.
+
+## Uiverse (CSS tactile press)
+
+- **Use:** CSS-only press cue on the download, copy, and mirror controls in `apps/web/components/download/download.css`.
+- **Source:** [uiverse.io](https://uiverse.io/).
+- **License:** MIT for the CSS patterns published there.
+- **Notes:** Recolored with `--mq-*`. No imported stylesheet and no runtime CDN.
 
 ## node-qrcode (`qrcode`)
 
