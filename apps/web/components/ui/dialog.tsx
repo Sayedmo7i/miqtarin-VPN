@@ -18,7 +18,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 bg-obsidian/70 backdrop-blur-[2px] transition-opacity duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-[2px] transition-opacity duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-block-start-1/2 inset-inline-start-1/2 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-popover p-6 text-popover-foreground transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]",
           className,
         )}
         {...props}
