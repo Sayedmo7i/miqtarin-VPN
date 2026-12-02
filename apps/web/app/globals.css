@@ -1,0 +1,425 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* === Local Fonts (SIL OFL 1.1 — Zero Runtime CDN) === */
+@font-face {
+  font-family: "Tajawal";
+  src: url("/fonts/tajawal/Tajawal-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tajawal";
+  src: url("/fonts/tajawal/Tajawal-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tajawal";
+  src: url("/fonts/tajawal/Tajawal-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tajawal-Bold";
+  src: url("/fonts/tajawal/Tajawal-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter/inter-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D9, U+02DE, U+02E0-02E4, U+02EC, U+02EE, U+0374-0375, U+037E, U+0387, U+0460-052F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-218F;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter/inter-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter18pt-Bold";
+  src: url("/fonts/inter/inter-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* === MUQTAREN Design Tokens (Single Source: references/DESIGN.md) === */
+:root {
+  /* Light theme palette */
+  --mq-pine: #0F4C3A;
+  --mq-emerald: #22C55E;
+  --mq-gold: #F6C667;
+  --mq-canvas: #F8FAFC;
+  --mq-text: #1F2937;
+  --mq-text-muted: #4B5563;
+  --mq-emerald-text: #16A34A;
+  --mq-dark-surface: #081B14;
+  --mq-white: #FFFFFF;
+
+  /* Dark theme layers (Obsidian stack) */
+  --mq-obsidian: #081B14;
+  --mq-surface: #0E261D;
+  --mq-elevated: #133327;
+  --mq-steel: #8FA89E;
+  --mq-muted: #5D796F;
+  --mq-graphite: #0F2D22;
+  --mq-slate: #164233;
+
+  /* Semantic tokens — Light default */
+  --mq-bg: var(--mq-canvas);
+  --mq-fg: var(--mq-text);
+  --mq-fg-muted: var(--mq-text-muted);
+  --mq-card: var(--mq-white);
+  --mq-card-fg: var(--mq-text);
+  --mq-popover: var(--mq-white);
+  --mq-popover-fg: var(--mq-text);
+  --mq-primary: var(--mq-pine);
+  --mq-primary-fg: var(--mq-white);
+  --mq-secondary: color-mix(in srgb, var(--mq-pine) 8%, var(--mq-canvas));
+  --mq-secondary-fg: var(--mq-pine);
+  --mq-interactive: var(--mq-emerald);
+  --mq-interactive-fg: var(--mq-obsidian);
+  --mq-accent: var(--mq-gold);
+  --mq-accent-fg: var(--mq-obsidian);
+  --mq-muted-surface: color-mix(in srgb, var(--mq-pine) 5%, var(--mq-canvas));
+  --mq-border: color-mix(in srgb, var(--mq-pine) 14%, transparent);
+  --mq-border-strong: color-mix(in srgb, var(--mq-pine) 26%, transparent);
+  --mq-focus: var(--mq-emerald);
+  --mq-destructive: var(--mq-gold);
+  --mq-destructive-fg: var(--mq-obsidian);
+
+  /* Geometry & Motion */
+  --mq-radius: 8px;
+  --mq-radius-lg: 12px;
+  --mq-motion: 170ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Typography */
+  --mq-font-sans: "Tajawal", "Inter", system-ui, -apple-system, sans-serif;
+  --mq-font-mono: "Inter", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"],
+.dark {
+  --mq-bg: var(--mq-obsidian);
+  --mq-fg: var(--mq-canvas);
+  --mq-fg-muted: var(--mq-steel);
+  --mq-card: var(--mq-surface);
+  --mq-card-fg: var(--mq-canvas);
+  --mq-popover: var(--mq-elevated);
+  --mq-popover-fg: var(--mq-canvas);
+  --mq-primary: var(--mq-emerald);
+  --mq-primary-fg: var(--mq-obsidian);
+  --mq-secondary: var(--mq-elevated);
+  --mq-secondary-fg: var(--mq-canvas);
+  --mq-muted-surface: var(--mq-graphite);
+  --mq-border: color-mix(in srgb, var(--mq-canvas) 10%, transparent);
+  --mq-border-strong: color-mix(in srgb, var(--mq-emerald) 24%, transparent);
+}
+
+@theme inline {
+  --color-background: var(--mq-bg);
+  --color-foreground: var(--mq-fg);
+  --color-card: var(--mq-card);
+  --color-card-foreground: var(--mq-card-fg);
+  --color-popover: var(--mq-popover);
+  --color-popover-foreground: var(--mq-popover-fg);
+  --color-primary: var(--mq-primary);
+  --color-primary-foreground: var(--mq-primary-fg);
+  --color-secondary: var(--mq-secondary);
+  --color-secondary-foreground: var(--mq-secondary-fg);
+  --color-muted: var(--mq-muted-surface);
+  --color-muted-foreground: var(--mq-fg-muted);
+  --color-accent: var(--mq-elevated);
+  --color-accent-foreground: var(--mq-canvas);
+  --color-destructive: var(--mq-destructive);
+  --color-destructive-foreground: var(--mq-destructive-fg);
+  --color-border: var(--mq-border);
+  --color-input: var(--mq-border-strong);
+  --color-ring: var(--mq-focus);
+
+  --color-pine: var(--mq-pine);
+  --color-emerald: var(--mq-emerald);
+  --color-gold: var(--mq-gold);
+  --color-obsidian: var(--mq-obsidian);
+  --color-surface: var(--mq-surface);
+  --color-elevated: var(--mq-elevated);
+
+  --font-sans: var(--mq-font-sans);
+  --font-mono: var(--mq-font-mono);
+
+  --radius-sm: calc(var(--mq-radius) - 2px);
+  --radius-md: var(--mq-radius);
+  --radius-lg: var(--mq-radius-lg);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--mq-border);
+  }
+
+  html {
+    background-color: var(--mq-bg);
+    color: var(--mq-fg);
+    font-family: var(--mq-font-sans);
+    font-feature-settings: "liga" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[lang="ar"] {
+    letter-spacing: 0;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--mq-bg);
+    color: var(--mq-fg);
+    font-family: var(--mq-font-sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mq-focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--mq-emerald) 26%, transparent);
+    color: var(--mq-fg);
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+}
+
+/* === Precision SmoothCursor (Ported to --mq-* Tokens) === */
+html.muqtarin-cursor-active:not(.muqtarin-cursor-native),
+html.muqtarin-cursor-active:not(.muqtarin-cursor-native) * {
+  cursor: none !important;
+}
+
+html.muqtarin-cursor-active input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html.muqtarin-cursor-active textarea,
+html.muqtarin-cursor-active [contenteditable="true"] {
+  cursor: text !important;
+}
+
+#muqtarin-smooth-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--mq-motion);
+}
+
+#muqtarin-smooth-cursor.is-visible {
+  opacity: 1;
+}
+
+#muqtarin-smooth-cursor .muqtarin-cursor-ring {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -12px;
+  margin-block-start: -12px;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in srgb, var(--mq-pine) 35%, transparent);
+  background: color-mix(in srgb, var(--mq-emerald) 6%, transparent);
+  opacity: 0.32;
+  will-change: transform, opacity;
+  transition: opacity var(--mq-motion), border-color var(--mq-motion), background-color var(--mq-motion);
+  pointer-events: none;
+}
+
+[data-theme="dark"] #muqtarin-smooth-cursor .muqtarin-cursor-ring,
+.dark #muqtarin-smooth-cursor .muqtarin-cursor-ring {
+  border-color: color-mix(in srgb, var(--mq-emerald) 40%, transparent);
+  background: color-mix(in srgb, var(--mq-emerald) 8%, transparent);
+}
+
+#muqtarin-smooth-cursor.is-interactive .muqtarin-cursor-ring {
+  opacity: 0.92;
+  border-color: var(--mq-emerald);
+  background: color-mix(in srgb, var(--mq-emerald) 14%, transparent);
+}
+
+#muqtarin-smooth-cursor.is-pressed .muqtarin-cursor-ring {
+  opacity: 1;
+  border-color: var(--mq-gold);
+  background: color-mix(in srgb, var(--mq-gold) 22%, transparent);
+}
+
+#muqtarin-smooth-cursor.is-autoscroll .muqtarin-cursor-ring {
+  opacity: 0.96;
+  border-color: var(--mq-emerald);
+  background: color-mix(in srgb, var(--mq-pine) 16%, transparent);
+}
+
+#muqtarin-smooth-cursor.is-autoscroll.is-autoscroll-moving .muqtarin-cursor-ring {
+  border-color: var(--mq-gold);
+  background: color-mix(in srgb, var(--mq-gold) 18%, transparent);
+}
+
+#muqtarin-smooth-cursor .muqtarin-cursor-pointer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+#muqtarin-smooth-cursor .muqtarin-cursor-arrow {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -3px;
+  margin-block-start: -2.5px;
+  transform-origin: 3px 2.5px;
+  transition: opacity var(--mq-motion);
+}
+
+#muqtarin-smooth-cursor.is-autoscroll .muqtarin-cursor-arrow {
+  opacity: 0;
+}
+
+#muqtarin-smooth-cursor .muqtarin-cursor-scroll-dir {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -12px;
+  margin-block-start: -12px;
+  transform-origin: 12px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mq-motion);
+}
+
+#muqtarin-smooth-cursor.is-autoscroll.is-autoscroll-moving .muqtarin-cursor-scroll-dir {
+  opacity: 1;
+}
+
+#muqtarin-smooth-cursor .muqtarin-scroll-dir-fill {
+  fill: var(--mq-emerald);
+  transition: fill var(--mq-motion);
+}
+
+#muqtarin-smooth-cursor.is-autoscroll-moving .muqtarin-scroll-dir-fill {
+  fill: var(--mq-gold);
+}
+
+#muqtarin-autoscroll-anchor {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 34px;
+  height: 34px;
+  margin-inline-start: -17px;
+  margin-block-start: -17px;
+  border-radius: 9999px;
+  z-index: 2147483646;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--mq-white) 92%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--mq-pine) 55%, transparent);
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) scale(0.6);
+  transition: opacity var(--mq-motion), transform var(--mq-motion);
+}
+
+#muqtarin-autoscroll-anchor.is-active {
+  opacity: 1;
+}
+
+[data-theme="dark"] #muqtarin-autoscroll-anchor,
+.dark #muqtarin-autoscroll-anchor {
+  background: color-mix(in srgb, var(--mq-obsidian) 92%, transparent);
+  border-color: color-mix(in srgb, var(--mq-emerald) 60%, transparent);
+}
+
+#muqtarin-autoscroll-anchor svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+#muqtarin-autoscroll-anchor .mq-as-arrow {
+  opacity: 0.25;
+  transition: opacity var(--mq-motion), fill var(--mq-motion);
+}
+
+#muqtarin-autoscroll-anchor.can-y .mq-as-y,
+#muqtarin-autoscroll-anchor.can-x .mq-as-x {
+  opacity: 0.92;
+}
+
+#muqtarin-autoscroll-anchor .mq-as-dot {
+  fill: var(--mq-pine);
+}
+
+[data-theme="dark"] #muqtarin-autoscroll-anchor .mq-as-dot,
+.dark #muqtarin-autoscroll-anchor .mq-as-dot {
+  fill: var(--mq-emerald);
+}
+
+#muqtarin-smooth-cursor .muqtarin-cursor-facet {
+  fill: var(--mq-pine);
+  transition: fill var(--mq-motion);
+}
+
+#muqtarin-smooth-cursor.is-interactive .muqtarin-cursor-facet {
+  fill: var(--mq-emerald);
+}
+
+#muqtarin-smooth-cursor.is-pressed .muqtarin-cursor-facet {
+  fill: var(--mq-gold);
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #muqtarin-smooth-cursor,
+  #muqtarin-autoscroll-anchor {
+    display: none !important;
+  }
+}
+
+/* === Required Reduced-Motion Fallback === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
