@@ -94,11 +94,16 @@ MARZBAN_ADMIN_PASS=<secret>
 MARZBAN_VERIFY_SSL=true
 MARZBAN_VLESS_INBOUNDS="VLESS TCP REALITY"
 
+# Wasender (live OTP — HttpWasenderClient outside APP_ENV=testing)
 WASENDER_API_KEY=<secret>
+WASENDER_API_URL=https://www.wasenderapi.com/api/send-message
+WASENDER_OTP_TTL_MINUTES=10
 # GOOGLE_* if using Google login
 ```
 
 Full key list: [`apps/api/.env.example`](../../apps/api/.env.example).
+
+SMS Bridge webhook secrets are **not** env vars. Store them on each Payment Gateway row and in the Egypt phone forwarder URL. See [sms-bridge-egypt.md](./sms-bridge-egypt.md).
 
 ### 2.5 Install + migrate
 
@@ -197,22 +202,52 @@ Do **not** run Marzban install steps from this runbook; do **not** bind Laravel 
 
 ---
 
-## 7. Operator checklist (acceptance)
+## 7. Wire Wasender OTP + SMS Bridge (live credentials)
 
-- [ ] App Host site/VPS created **without** modifying unrelated aaPanel sites or Marzban
-- [ ] Production `.env` filled from `.env.example` (including `MARZBAN_*`); secrets not in git
-- [ ] `GET https://<app-host>/api/health` → 200 + `status=ok`
-- [ ] `scripts/app-host/smoke-https.sh` passes Sanctum login/me/logout
-- [ ] `MARZBAN_BASE_URL` points at VPN Host HTTPS URL
+1. Set `WASENDER_API_KEY` (and optional URL/TTL) on App Host `.env`. Binding: `HttpWasenderClient` whenever `APP_ENV` is not `testing`. Details: [wasender-otp.md](./wasender-otp.md).
+2. OTP smoke (needs handset + Connected Wasender session):
+
+   ```bash
+   export APP_BASE_URL=https://vpn.api.muqtaren.com
+   export SMOKE_USERNAME=… SMOKE_PASSWORD=… SMOKE_PHONE=01XXXXXXXXX
+   ./scripts/app-host/smoke-wasender-otp.sh
+   ```
+
+3. Create Payment Gateway(s) with strong `webhook_secret`. Configure the Egypt Android SMS Forwarder. Details: [sms-bridge-egypt.md](./sms-bridge-egypt.md).
+4. Webhook smoke with a captured EGP fixture (no real transfer required):
+
+   ```bash
+   export APP_BASE_URL=https://vpn.api.muqtaren.com
+   export SMS_WEBHOOK_SECRET='…'   # never commit
+   ./scripts/app-host/smoke-sms-webhook.sh
+   ```
+
+5. Rotate keys/secrets via [secrets-rotation.md](./secrets-rotation.md) when leaked or sessions change.
 
 ---
 
-## 8. Repo files
+## 8. Operator checklist (acceptance)
+
+- [ ] App Host site/VPS created **without** modifying unrelated aaPanel sites or Marzban
+- [ ] Production `.env` filled from `.env.example` (including `MARZBAN_*` + `WASENDER_*`); secrets not in git
+- [ ] `GET https://<app-host>/api/health` → 200 + `status=ok`
+- [ ] `scripts/app-host/smoke-https.sh` passes Sanctum login/me/logout
+- [ ] `MARZBAN_BASE_URL` points at VPN Host HTTPS URL
+- [ ] Wasender session Connected; OTP smoke documented/executed ([wasender-otp.md](./wasender-otp.md))
+- [ ] SMS webhook verified with fixture or real SMS ([sms-bridge-egypt.md](./sms-bridge-egypt.md))
+
+---
+
+## 9. Repo files
 
 | Path | Role |
 |------|------|
-| `apps/api/.env.example` | Required keys (incl. production + `MARZBAN_*`) |
+| `apps/api/.env.example` | Required keys (incl. production + `MARZBAN_*` + `WASENDER_*`) |
 | `deploy/app-host/deploy.sh` | Composer, migrate, caches |
 | `deploy/app-host/nginx-site.conf.example` | Nginx TLS site sample |
 | `scripts/app-host/smoke-https.sh` | Public HTTPS + Sanctum smoke |
+| `scripts/app-host/smoke-wasender-otp.sh` | Live OTP request/verify smoke |
+| `scripts/app-host/smoke-sms-webhook.sh` | SMS webhook fixture smoke |
+| `docs/ops/wasender-otp.md` | Wasender env + OTP curl path |
+| `docs/ops/sms-bridge-egypt.md` | Egypt forwarder + webhook samples |
 | `docs/ops/app-host-deploy.md` | This runbook |
