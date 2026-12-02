@@ -7,6 +7,20 @@
 - **License:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
 - **Notes:** Vendored locally (no runtime CDN).
 
+## Inter (Google Fonts / rsms)
+
+- **Use:** Latin, technical identifier, and tabular numeric typeface for the App Host Admin Blade panel (`apps/api/public/fonts/inter`, `apps/api/public/css/admin.css`).
+- **Source:** [rsms/inter](https://github.com/rsms/inter)
+- **License:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
+- **Notes:** Vendored locally as WOFF2 subsets (`inter-latin.woff2`, `inter-latin-ext.woff2`, no runtime CDN).
+
+## Lucide Icons
+
+- **Use:** 24×24 stroke-width 1.75px UI iconography in the App Host Admin Blade panel (`apps/api/resources/views/components/admin/icon.blade.php`).
+- **Source:** [lucide-icons/lucide](https://github.com/lucide-icons/lucide)
+- **License:** [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE)
+- **Notes:** Vendored inline SVG paths (no runtime CDN).
+
 ## flutter_sing_box
 
 - **Use:** In-app VPN tunnel on Android (VpnService) and Windows (system service / TUN or system proxy).

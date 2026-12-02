@@ -7,6 +7,8 @@ use App\Http\Requests\StorePackageRequest;
 use App\Http\Requests\UpdatePackageRequest;
 use App\Models\Package;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class PackageWebController extends Controller
@@ -36,7 +38,13 @@ class PackageWebController extends Controller
 
     public function store(StorePackageRequest $request): RedirectResponse
     {
-        Package::query()->create($this->payload($request->validated()));
+        $package = Package::query()->create($this->payload($request->validated()));
+
+        Log::info('admin.package.created', [
+            'admin_id' => $request->user()?->id,
+            'package_id' => $package->id,
+            'ip' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('admin.packages.index')
@@ -55,14 +63,27 @@ class PackageWebController extends Controller
     {
         $package->update($this->payload($request->validated()));
 
+        Log::info('admin.package.updated', [
+            'admin_id' => $request->user()?->id,
+            'package_id' => $package->id,
+            'ip' => $request->ip(),
+        ]);
+
         return redirect()
             ->route('admin.packages.index')
             ->with('success', 'تم تحديث الباقة.');
     }
 
-    public function destroy(Package $package): RedirectResponse
+    public function destroy(Request $request, Package $package): RedirectResponse
     {
+        $packageId = $package->id;
         $package->delete();
+
+        Log::info('admin.package.deleted', [
+            'admin_id' => $request->user()?->id,
+            'package_id' => $packageId,
+            'ip' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('admin.packages.index')

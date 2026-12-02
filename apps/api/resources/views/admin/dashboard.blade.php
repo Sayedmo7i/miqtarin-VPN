@@ -5,131 +5,183 @@
 @section('subtitle', 'طلبات الشحن المعلقة، نشاط SMS، وأخطاء مزامنة Marzban')
 
 @section('content')
-    <div class="stats">
-        <div class="stat {{ $pendingCount > 0 ? 'alert' : '' }}">
-            <span class="label">شحن معلّق</span>
-            <span class="value">{{ $pendingCount }}</span>
+    <section class="stats" aria-label="ملخص التشغيل">
+        <div class="stat {{ $pendingCount > 0 ? 'is-alert' : '' }}">
+            <div class="stat-top">
+                <span class="label">شحن معلّق</span>
+                <x-admin.icon name="wallet" size="18" class="mq-icon stat-icon" />
+            </div>
+            <span class="value num">{{ $pendingCount }}</span>
         </div>
+
         <div class="stat">
-            <span class="label">نجاح SMS (24س)</span>
-            <span class="value">{{ $smsOps['success_last_24h'] ?? 0 }}</span>
+            <div class="stat-top">
+                <span class="label">نجاح SMS (24س)</span>
+                <x-admin.icon name="check" size="18" class="mq-icon stat-icon" />
+            </div>
+            <span class="value num">{{ $smsOps['success_last_24h'] ?? 0 }}</span>
         </div>
-        <div class="stat {{ ($smsOps['failures']['last_24h'] ?? 0) > 0 ? 'alert' : '' }}">
-            <span class="label">فشل SMS (24س)</span>
-            <span class="value">{{ $smsOps['failures']['last_24h'] ?? 0 }}</span>
-        </div>
-        <div class="stat {{ $panelErrorCount > 0 ? 'alert' : '' }}">
-            <span class="label">أخطاء مزامنة اللوحة</span>
-            <span class="value">{{ $panelErrorCount }}</span>
-        </div>
-    </div>
 
-    <div class="panel">
-        <h2 style="margin:0 0 8px;font-size:1.125rem">جسر SMS</h2>
-        <p class="muted" style="margin:0">
-            آخر ويب هوك:
-            @if ($smsOps['last_webhook_at_cairo'] ?? null)
-                {{ \Illuminate\Support\Carbon::parse($smsOps['last_webhook_at_cairo'])->timezone('Africa/Cairo')->format('Y-m-d H:i') }} (القاهرة)
+        <div class="stat {{ ($smsOps['failures']['last_24h'] ?? 0) > 0 ? 'is-alert' : '' }}">
+            <div class="stat-top">
+                <span class="label">فشل SMS (24س)</span>
+                <x-admin.icon name="alert-triangle" size="18" class="mq-icon stat-icon" />
+            </div>
+            <span class="value num">{{ $smsOps['failures']['last_24h'] ?? 0 }}</span>
+        </div>
+
+        <div class="stat {{ $panelErrorCount > 0 ? 'is-alert' : '' }}">
+            <div class="stat-top">
+                <span class="label">أخطاء مزامنة اللوحة</span>
+                <x-admin.icon name="refresh-cw" size="18" class="mq-icon stat-icon" />
+            </div>
+            <span class="value num">{{ $panelErrorCount }}</span>
+        </div>
+    </section>
+
+    <div class="ops-grid ops-stack">
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">حالة جسر SMS</h2>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.sms-logs.index') }}">سجل SMS</a>
+            </div>
+            <dl class="kv-list">
+                <div class="kv-row">
+                    <dt>آخر ويب هوك (القاهرة)</dt>
+                    <dd class="num">
+                        @if ($smsOps['last_webhook_at_cairo'] ?? null)
+                            {{ \Illuminate\Support\Carbon::parse($smsOps['last_webhook_at_cairo'])->timezone('Africa/Cairo')->format('Y-m-d H:i') }}
+                        @else
+                            —
+                        @endif
+                    </dd>
+                </div>
+                <div class="kv-row">
+                    <dt>بانتظار المطابقة</dt>
+                    <dd class="num">{{ $smsOps['awaiting_match'] ?? 0 }}</dd>
+                </div>
+                <div class="kv-row">
+                    <dt>إجمالي حالات الفشل</dt>
+                    <dd class="num">{{ $smsOps['failures']['total'] ?? 0 }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">طلبات شحن معلقة</h2>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.recharges.index') }}">عرض الكل</a>
+            </div>
+            @if ($pendingRecharges->isEmpty())
+                <div class="empty-state">
+                    <x-admin.icon name="check" size="24" />
+                    <p>لا توجد طلبات شحن معلّقة حالياً.</p>
+                </div>
             @else
-                —
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المستخدم</th>
+                            <th>المبلغ</th>
+                            <th>اسم التحويل</th>
+                            <th>الوقت</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($pendingRecharges as $recharge)
+                            <tr>
+                                <td class="num">#{{ $recharge->id }}</td>
+                                <td><strong>{{ $recharge->user?->username ?? '—' }}</strong></td>
+                                <td class="num">{{ $recharge->amount_egp }} ج.م</td>
+                                <td>{{ $recharge->transfer_name }}</td>
+                                <td class="num">{{ $recharge->created_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
-            · بانتظار المطابقة: {{ $smsOps['awaiting_match'] ?? 0 }}
-            · فشل إجمالي: {{ $smsOps['failures']['total'] ?? 0 }}
-        </p>
+        </section>
     </div>
 
-    <div class="panel">
-        <div class="toolbar">
-            <h2 style="margin:0;font-size:1.125rem;flex:1">طلبات شحن معلقة</h2>
-            <a class="btn btn-secondary" href="{{ route('admin.recharges.index') }}">عرض الكل</a>
-        </div>
-        @if ($pendingRecharges->isEmpty())
-            <p class="empty">لا توجد طلبات معلّقة.</p>
-        @else
-            <table>
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>المستخدم</th>
-                    <th>المبلغ</th>
-                    <th>التحويل</th>
-                    <th>الوقت</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($pendingRecharges as $recharge)
-                    <tr>
-                        <td>{{ $recharge->id }}</td>
-                        <td>{{ $recharge->user?->username ?? '—' }}</td>
-                        <td>{{ $recharge->amount_egp }} ج.م</td>
-                        <td>{{ $recharge->transfer_name }}</td>
-                        <td>{{ $recharge->created_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        @endif
-    </div>
-
-    <div class="panel">
-        <div class="toolbar">
-            <h2 style="margin:0;font-size:1.125rem;flex:1">أحدث رسائل SMS</h2>
-            <a class="btn btn-secondary" href="{{ route('admin.sms-logs.index') }}">سجل SMS</a>
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">أحدث رسائل SMS</h2>
+            <a class="btn btn-secondary btn-sm" href="{{ route('admin.sms-logs.index') }}">عرض السجل الكامل</a>
         </div>
         @if ($recentSms->isEmpty())
-            <p class="empty">لا رسائل بعد.</p>
+            <div class="empty-state">
+                <x-admin.icon name="message-square-text" size="24" />
+                <p>لم يتم تسجيل رسائل SMS بعد.</p>
+            </div>
         @else
-            <table>
-                <thead>
-                <tr>
-                    <th>الحالة</th>
-                    <th>المرسل</th>
-                    <th>المحتوى</th>
-                    <th>الوقت</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($recentSms as $log)
+            <div class="table-wrap">
+                <table>
+                    <thead>
                     <tr>
-                        <td><span class="badge">{{ $log->status }}</span></td>
-                        <td>{{ $log->sender ?? '—' }}</td>
-                        <td class="content-cell">{{ \Illuminate\Support\Str::limit($log->content, 100) }}</td>
-                        <td>{{ $log->created_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</td>
+                        <th>الحالة</th>
+                        <th>المرسل</th>
+                        <th>المحتوى</th>
+                        <th>الوقت</th>
                     </tr>
-                @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                    @foreach ($recentSms as $log)
+                        @php
+                            $badgeClass = match ($log->status) {
+                                'success', 'matched' => 'badge-success',
+                                'failed', 'error', 'rejected' => 'badge-danger',
+                                default => '',
+                            };
+                        @endphp
+                        <tr>
+                            <td><span class="badge {{ $badgeClass }}">{{ $log->status }}</span></td>
+                            <td class="mono">{{ $log->sender ?? '—' }}</td>
+                            <td class="content-cell">{{ \Illuminate\Support\Str::limit($log->content, 100) }}</td>
+                            <td class="num">{{ $log->created_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
-    </div>
+    </section>
 
-    <div class="panel">
-        <div class="toolbar">
-            <h2 style="margin:0;font-size:1.125rem;flex:1">أخطاء مزامنة Marzban</h2>
-            <a class="btn btn-secondary" href="{{ route('admin.panel-sync.index') }}">التفاصيل</a>
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">أخطاء مزامنة Marzban</h2>
+            <a class="btn btn-secondary btn-sm" href="{{ route('admin.panel-sync.index') }}">عرض التفاصيل</a>
         </div>
         @if ($panelSyncErrors->isEmpty())
-            <p class="empty">لا أخطاء مزامنة مسجّلة.</p>
+            <div class="empty-state">
+                <x-admin.icon name="shield-check" size="24" />
+                <p>لا توجد أخطاء مزامنة مسجّلة.</p>
+            </div>
         @else
-            <table>
-                <thead>
-                <tr>
-                    <th>المستخدم</th>
-                    <th>Marzban</th>
-                    <th>الخطأ</th>
-                    <th>آخر مزامنة</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($panelSyncErrors as $user)
+            <div class="table-wrap">
+                <table>
+                    <thead>
                     <tr>
-                        <td>{{ $user->username }}</td>
-                        <td>{{ $user->marzban_username ?? '—' }}</td>
-                        <td class="content-cell">{{ \Illuminate\Support\Str::limit($user->last_panel_sync_error, 120) }}</td>
-                        <td>{{ $user->last_panel_synced_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') ?? '—' }}</td>
+                        <th>المستخدم</th>
+                        <th>Marzban</th>
+                        <th>الخطأ</th>
+                        <th>آخر مزامنة</th>
                     </tr>
-                @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                    @foreach ($panelSyncErrors as $user)
+                        <tr>
+                            <td><strong>{{ $user->username }}</strong></td>
+                            <td class="mono">{{ $user->marzban_username ?? '—' }}</td>
+                            <td class="content-cell">{{ \Illuminate\Support\Str::limit($user->last_panel_sync_error, 120) }}</td>
+                            <td class="num">{{ $user->last_panel_synced_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') ?? '—' }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
-    </div>
+    </section>
 @endsection

@@ -8,6 +8,9 @@ use App\Services\Panel\PanelGateway;
 use App\Services\Wasender\FakeWasenderClient;
 use App\Services\Wasender\HttpWasenderClient;
 use App\Services\Wasender\WasenderClient;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +39,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        RateLimiter::for('admin-login', function (Request $request): Limit {
+            $key = mb_strtolower(trim((string) $request->input('username'))).'|'.$request->ip();
+
+            return Limit::perMinute(5)->by($key);
+        });
+
+        RateLimiter::for('api-login', function (Request $request): Limit {
+            $key = mb_strtolower(trim((string) $request->input('username'))).'|'.$request->ip();
+
+            return Limit::perMinute(15)->by($key);
+        });
     }
 }

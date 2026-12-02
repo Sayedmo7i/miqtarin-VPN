@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\OpsController as AdminOpsController;
 use App\Http\Controllers\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Admin\RechargeController as AdminRechargeController;
-use App\Http\Controllers\Admin\OpsController as AdminOpsController;
 use App\Http\Controllers\Admin\SmsLogController as AdminSmsLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EntitlementController;
@@ -24,7 +24,7 @@ Route::get('/health', function () {
 });
 
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login');
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 

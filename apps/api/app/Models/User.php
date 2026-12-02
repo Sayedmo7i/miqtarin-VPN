@@ -17,16 +17,7 @@ use Laravel\Sanctum\HasApiTokens;
     'email',
     'google_id',
     'password',
-    'is_admin',
     'phone',
-    'phone_verified_at',
-    'phone_otp_phone',
-    'phone_otp_code_hash',
-    'phone_otp_expires_at',
-    'marzban_username',
-    'marzban_vless_uuid',
-    'last_panel_synced_at',
-    'last_panel_sync_error',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable

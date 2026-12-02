@@ -15,7 +15,9 @@ Route::get('/', function () {
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [AuthWebController::class, 'showLogin'])->name('login');
-        Route::post('login', [AuthWebController::class, 'login'])->name('login.submit');
+        Route::post('login', [AuthWebController::class, 'login'])
+            ->middleware('throttle:admin-login')
+            ->name('login.submit');
     });
 
     Route::post('logout', [AuthWebController::class, 'logout'])

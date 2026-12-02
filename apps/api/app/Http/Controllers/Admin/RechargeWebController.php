@@ -9,6 +9,8 @@ use App\Models\SmsLog;
 use App\Services\Admin\AdminRechargeService;
 use App\Services\Admin\SmsBridgeOpsService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -44,7 +46,7 @@ class RechargeWebController extends Controller
         ]);
     }
 
-    public function approve(RechargeRequest $recharge): RedirectResponse
+    public function approve(Request $request, RechargeRequest $recharge): RedirectResponse
     {
         try {
             $this->adminRechargeService->manualApprove($recharge);
@@ -53,6 +55,14 @@ class RechargeWebController extends Controller
                 ->route('admin.recharges.index')
                 ->with('error', $e->getMessage());
         }
+
+        Log::info('admin.recharge.approved', [
+            'admin_id' => $request->user()?->id,
+            'recharge_id' => $recharge->id,
+            'target_user_id' => $recharge->user_id,
+            'amount_egp' => $recharge->amount_egp,
+            'ip' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('admin.recharges.index')
@@ -68,6 +78,13 @@ class RechargeWebController extends Controller
                 ->route('admin.recharges.index')
                 ->with('error', $e->getMessage());
         }
+
+        Log::info('admin.recharge.rejected', [
+            'admin_id' => $request->user()?->id,
+            'recharge_id' => $recharge->id,
+            'target_user_id' => $recharge->user_id,
+            'ip' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('admin.recharges.index')

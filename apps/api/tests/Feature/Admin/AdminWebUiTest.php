@@ -160,6 +160,70 @@ class AdminWebUiTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_update_and_delete_package_from_web_ui(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $package = Package::factory()->create(['name' => 'Old Name']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.packages.edit', $package))
+            ->assertOk()
+            ->assertSee('Old Name');
+
+        $this->actingAs($admin)
+            ->put(route('admin.packages.update', $package), [
+                'name' => 'Updated Name',
+                'price_egp' => 120,
+                'traffic_quota_gb' => 50,
+                'duration_days' => 30,
+                'concurrent_connection_limit' => 3,
+                'profile_type' => 'vless',
+                'profile_host' => 'edge.example.com',
+                'profile_port' => 443,
+                'profile_security' => 'reality',
+                'profile_sni' => 'edge.example.com',
+                'profile_network' => 'tcp',
+            ])
+            ->assertRedirect(route('admin.packages.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('packages', [
+            'id' => $package->id,
+            'name' => 'Updated Name',
+            'is_active' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.packages.destroy', $package))
+            ->assertRedirect(route('admin.packages.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('packages', ['id' => $package->id]);
+    }
+
+    public function test_admin_can_reject_recharge_from_web_ui(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->create();
+
+        $recharge = RechargeRequest::query()->create([
+            'user_id' => $customer->id,
+            'amount_egp' => 70,
+            'transfer_name' => 'Mona',
+            'gateway_code' => 'vodafone_cash',
+            'status' => RechargeRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.recharges.reject', $recharge), [
+                'reason' => 'لم يتم استلام التحويل',
+            ])
+            ->assertRedirect(route('admin.recharges.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSame(RechargeRequest::STATUS_REJECTED, $recharge->fresh()->status);
+    }
+
     public function test_admin_logout_clears_session(): void
     {
         $admin = User::factory()->admin()->create();

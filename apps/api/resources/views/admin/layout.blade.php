@@ -7,99 +7,145 @@
     <title>@yield('title', 'لوحة الإدارة') — مُقْتَرِن VPN</title>
     <link rel="icon" href="/assets/brand/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
-    <script>
-        (function () {
-            try {
-                var stored = localStorage.getItem('mq-admin-theme');
-                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var theme = stored || (prefersDark ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-            } catch (e) {}
-        })();
-    </script>
+    <script src="{{ asset('js/admin-theme.js') }}"></script>
 </head>
 <body>
 @php
     $nav = [
-        ['route' => 'admin.dashboard', 'label' => 'لوحة التحكم', 'match' => 'admin.dashboard'],
-        ['route' => 'admin.recharges.index', 'label' => 'طلبات الشحن', 'match' => 'admin.recharges.*'],
-        ['route' => 'admin.sms-logs.index', 'label' => 'سجل SMS', 'match' => 'admin.sms-logs.*'],
-        ['route' => 'admin.packages.index', 'label' => 'الباقات والملفات', 'match' => 'admin.packages.*'],
-        ['route' => 'admin.accounts.index', 'label' => 'الحسابات والصلاحيات', 'match' => 'admin.accounts.*'],
-        ['route' => 'admin.panel-sync.index', 'label' => 'مزامنة Marzban', 'match' => 'admin.panel-sync.*'],
+        ['route' => 'admin.dashboard', 'label' => 'لوحة التحكم', 'match' => 'admin.dashboard', 'icon' => 'layout-dashboard'],
+        ['route' => 'admin.recharges.index', 'label' => 'طلبات الشحن', 'match' => 'admin.recharges.*', 'icon' => 'wallet'],
+        ['route' => 'admin.sms-logs.index', 'label' => 'سجل SMS', 'match' => 'admin.sms-logs.*', 'icon' => 'message-square-text'],
+        ['route' => 'admin.packages.index', 'label' => 'الباقات والملفات', 'match' => 'admin.packages.*', 'icon' => 'package'],
+        ['route' => 'admin.accounts.index', 'label' => 'الحسابات والصلاحيات', 'match' => 'admin.accounts.*', 'icon' => 'users'],
+        ['route' => 'admin.panel-sync.index', 'label' => 'مزامنة Marzban', 'match' => 'admin.panel-sync.*', 'icon' => 'refresh-cw'],
     ];
 @endphp
-<div class="admin-shell">
-    <aside class="admin-nav">
-        <div class="admin-brand">
-            <img src="{{ asset('assets/brand/icon-white.svg') }}" alt="" width="40" height="40" onerror="this.src='{{ asset('assets/brand/icon.svg') }}'">
-            <div class="admin-brand-text">
-                <strong>مُقْتَرِن</strong>
-                <span>VPN — إدارة التشغيل</span>
-            </div>
+
+<div class="mobile-topbar">
+    <div class="mobile-topbar-brand">
+        <img src="{{ asset('assets/brand/icon-white.svg') }}" alt="" width="28" height="28">
+        <span>مُقْتَرِن VPN</span>
+    </div>
+    <div class="mobile-topbar-actions">
+        <button type="button" class="mobile-icon-btn" data-theme-toggle aria-label="تبديل المظهر">
+            <x-admin.icon name="sun" size="18" />
+        </button>
+        <button
+            type="button"
+            class="mobile-icon-btn"
+            data-sidebar-open
+            aria-controls="admin-sidebar"
+            aria-expanded="false"
+            aria-label="فتح قائمة التنقل"
+        >
+            <x-admin.icon name="menu" size="20" />
+        </button>
+    </div>
+</div>
+
+<div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+<div class="admin-shell" data-admin-shell>
+    <aside id="admin-sidebar" class="admin-nav">
+        <div class="admin-brand-row">
+            <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+                <img src="{{ asset('assets/brand/icon-white.svg') }}" alt="" width="38" height="38">
+                <span class="admin-brand-text">
+                    <strong>مُقْتَرِن</strong>
+                    <span>VPN — إدارة التشغيل</span>
+                </span>
+            </a>
+            <button type="button" class="sidebar-close-btn" data-sidebar-close aria-label="إغلاق القائمة">
+                <x-admin.icon name="x" size="18" />
+            </button>
         </div>
+
         <nav aria-label="قائمة الإدارة">
             @foreach ($nav as $item)
-                <a href="{{ route($item['route']) }}"
-                   class="{{ request()->routeIs($item['match']) ? 'is-active' : '' }}">
-                    {{ $item['label'] }}
+                <a
+                    href="{{ route($item['route']) }}"
+                    class="nav-link {{ request()->routeIs($item['match']) ? 'is-active' : '' }}"
+                >
+                    <x-admin.icon :name="$item['icon']" size="18" />
+                    <span>{{ $item['label'] }}</span>
                 </a>
             @endforeach
         </nav>
+
         <div class="admin-nav-footer">
-            <button type="button" class="btn btn-ghost" id="theme-toggle" aria-label="تبديل الوضع الداكن">
-                الوضع الداكن / الفاتح
+            <div class="nav-operator">
+                <span class="nav-operator-name">{{ auth()->user()?->username }}</span>
+                <span class="nav-operator-role">مشرف</span>
+            </div>
+
+            <button type="button" class="btn nav-footer-btn" data-theme-toggle aria-label="تبديل الوضع الداكن">
+                <x-admin.icon name="moon" size="18" />
+                <span data-theme-label>الوضع الداكن</span>
             </button>
+
             <form method="post" action="{{ route('admin.logout') }}">
                 @csrf
-                <button type="submit" class="btn btn-ghost" style="width:100%">تسجيل الخروج</button>
+                <button type="submit" class="btn nav-footer-btn">
+                    <x-admin.icon name="log-out" size="18" />
+                    <span>تسجيل الخروج</span>
+                </button>
             </form>
-            <p class="muted" style="margin:0;color:inherit;opacity:.75">
-                {{ auth()->user()?->username }}
-            </p>
         </div>
     </aside>
-    <div class="admin-main">
-        <header class="admin-header">
-            <div>
-                <h1>@yield('heading', 'لوحة الإدارة')</h1>
-                @hasSection('subtitle')
-                    <p class="muted" style="margin:8px 0 0">@yield('subtitle')</p>
+
+    <div class="admin-content-wrap">
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-copy">
+                    <h1>@yield('heading', 'لوحة الإدارة')</h1>
+                    @hasSection('subtitle')
+                        <p class="admin-subtitle">@yield('subtitle')</p>
+                    @endif
+                </div>
+                @hasSection('actions')
+                    <div class="admin-header-actions">
+                        @yield('actions')
+                    </div>
                 @endif
-            </div>
-            @yield('actions')
-        </header>
+            </header>
 
-        @if (session('success'))
-            <div class="flash flash-success">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="flash flash-error">{{ session('error') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="flash flash-error">
-                <ul class="error-list">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+            @if (session('success'))
+                <div class="flash flash-success" role="status">
+                    <x-admin.icon name="check" size="18" />
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="flash flash-error" role="alert">
+                    <x-admin.icon name="alert-triangle" size="18" />
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+            @if ($errors->any())
+                <div class="flash flash-error" role="alert">
+                    <x-admin.icon name="alert-triangle" size="18" />
+                    <ul class="error-list">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        @yield('content')
+            @yield('content')
+        </main>
     </div>
 </div>
-<script>
-    (function () {
-        var btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        btn.addEventListener('click', function () {
-            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            var next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            try { localStorage.setItem('mq-admin-theme', next); } catch (e) {}
-        });
-    })();
-</script>
+
+<dialog id="confirm-dialog" class="mq-dialog" aria-labelledby="confirm-dialog-title">
+    <h2 id="confirm-dialog-title" class="mq-dialog-title">تأكيد الإجراء</h2>
+    <p id="confirm-dialog-message" class="mq-dialog-message">هل تريد المتابعة؟</p>
+    <div class="mq-dialog-actions">
+        <button type="button" id="confirm-dialog-cancel" class="btn btn-secondary">إلغاء</button>
+        <button type="button" id="confirm-dialog-accept" class="btn btn-danger">تأكيد الحذف</button>
+    </div>
+</dialog>
+
+<script src="{{ asset('js/admin.js') }}" defer></script>
 </body>
 </html>

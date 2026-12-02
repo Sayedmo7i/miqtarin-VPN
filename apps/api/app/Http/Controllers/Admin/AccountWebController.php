@@ -20,12 +20,15 @@ class AccountWebController extends Controller
 
         $search = trim((string) $request->query('q', ''));
         if ($search !== '') {
-            $query->where(function ($builder) use ($search): void {
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+            $pattern = '%'.$escaped.'%';
+
+            $query->where(function ($builder) use ($pattern): void {
                 $builder
-                    ->where('username', 'like', '%'.$search.'%')
-                    ->orWhere('email', 'like', '%'.$search.'%')
-                    ->orWhere('phone', 'like', '%'.$search.'%')
-                    ->orWhere('marzban_username', 'like', '%'.$search.'%');
+                    ->whereRaw("username LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("phone LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("marzban_username LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
 
