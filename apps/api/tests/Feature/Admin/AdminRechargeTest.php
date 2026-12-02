@@ -40,7 +40,7 @@ class AdminRechargeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $customer = User::factory()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $pending = $this->pendingRecharge($customer);
         RechargeRequest::query()->create([
@@ -76,7 +76,7 @@ class AdminRechargeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $customer = User::factory()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $recharge = $this->pendingRecharge($customer, 175);
 
@@ -116,7 +116,7 @@ class AdminRechargeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $customer = User::factory()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $recharge = $this->pendingRecharge($customer);
 
@@ -143,7 +143,7 @@ class AdminRechargeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $customer = User::factory()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $recharge = $this->pendingRecharge($customer);
 
