@@ -22,6 +22,9 @@ class PanelGatewaySyncTest extends TestCase
             'traffic_quota_gb' => 10,
             'duration_days' => 30,
             'profile_type' => 'vless',
+            'profile_security' => 'reality',
+            'profile_sni' => 'ea.com',
+            'concurrent_connection_limit' => 3,
             'price_egp' => 50,
         ]);
 
@@ -42,6 +45,9 @@ class PanelGatewaySyncTest extends TestCase
         $this->assertSame('active', $call['payload']['status']);
         $this->assertSame(10 * 1_073_741_824, $call['payload']['data_limit']);
         $this->assertSame(['vless' => []], $call['payload']['proxies']);
+        $this->assertSame(['vless' => ['VLESS TCP REALITY']], $call['payload']['inbounds']);
+        $this->assertStringContainsString('concurrent=3', $call['payload']['note']);
+        $this->assertStringContainsString('sni=ea.com', $call['payload']['note']);
     }
 
     public function test_queued_purchase_does_not_sync_panel(): void
@@ -129,24 +135,35 @@ class PanelGatewaySyncTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_marzban_panel_gateway_posts_when_user_missing_and_puts_when_exists(): void
+    public function test_marzban_panel_gateway_posts_when_user_missing_and_persists_vless_uuid(): void
     {
         Http::fake([
             'https://panel.example/api/admin/token' => Http::response(['access_token' => 'test-token'], 200),
-            'https://panel.example/api/user/mq_1' => Http::sequence()
-                ->push([], 404)
-                ->push([], 200),
-            'https://panel.example/api/user' => Http::response(['username' => 'mq_1'], 200),
+            'https://panel.example/api/user/mq_1' => Http::response(['detail' => 'User not found'], 404),
+            'https://panel.example/api/user' => Http::response([
+                'username' => 'mq_1',
+                'proxies' => [
+                    'vless' => ['id' => '11111111-2222-3333-4444-555555555555'],
+                ],
+            ], 200),
         ]);
 
         config([
             'marzban.base_url' => 'https://panel.example',
             'marzban.admin_user' => 'admin',
             'marzban.admin_password' => 'secret',
+            'marzban.default_inbounds' => ['vless' => ['VLESS TCP REALITY']],
         ]);
 
-        $user = User::factory()->create(['marzban_username' => 'mq_1']);
-        $package = Package::factory()->create(['traffic_quota_gb' => 1, 'duration_days' => 7]);
+        $user = User::factory()->create(['marzban_username' => 'mq_1', 'marzban_vless_uuid' => null]);
+        $package = Package::factory()->create([
+            'traffic_quota_gb' => 1,
+            'duration_days' => 7,
+            'profile_type' => 'vless',
+            'profile_security' => 'reality',
+            'profile_sni' => 'ea.com',
+            'concurrent_connection_limit' => 2,
+        ]);
         $entitlement = Entitlement::factory()->create([
             'user_id' => $user->id,
             'package_id' => $package->id,
@@ -159,7 +176,63 @@ class PanelGatewaySyncTest extends TestCase
 
         app(MarzbanPanelGateway::class)->syncActiveEntitlement($user, $entitlement->load('package'));
 
+        $user->refresh();
+        $this->assertSame('11111111-2222-3333-4444-555555555555', $user->marzban_vless_uuid);
+
         Http::assertSentCount(3);
-        Http::assertSent(fn ($request) => $request->method() === 'POST' && str_ends_with($request->url(), '/api/user'));
+        Http::assertSent(function ($request) {
+            if ($request->method() !== 'POST' || ! str_ends_with($request->url(), '/api/user')) {
+                return false;
+            }
+
+            $body = $request->data();
+
+            return ($body['inbounds']['vless'][0] ?? null) === 'VLESS TCP REALITY'
+                && str_contains((string) ($body['note'] ?? ''), 'sni=ea.com')
+                && str_contains((string) ($body['note'] ?? ''), 'concurrent=2');
+        });
+    }
+
+    public function test_marzban_panel_gateway_puts_when_user_exists(): void
+    {
+        Http::fake([
+            'https://panel.example/api/admin/token' => Http::response(['access_token' => 'test-token'], 200),
+            'https://panel.example/api/user/mq_99' => Http::response([
+                'username' => 'mq_99',
+                'proxies' => [
+                    'vless' => ['id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'],
+                ],
+            ], 200),
+        ]);
+
+        config([
+            'marzban.base_url' => 'https://panel.example',
+            'marzban.admin_user' => 'admin',
+            'marzban.admin_password' => 'secret',
+            'marzban.default_inbounds' => ['vless' => ['VLESS TCP REALITY']],
+        ]);
+
+        $user = User::factory()->create([
+            'marzban_username' => 'mq_99',
+            'marzban_vless_uuid' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+        ]);
+        $package = Package::factory()->create(['traffic_quota_gb' => 5, 'duration_days' => 14]);
+        $entitlement = Entitlement::factory()->create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'status' => Entitlement::STATUS_ACTIVE,
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(14),
+            'duration_days' => 14,
+            'traffic_quota_gb' => 5,
+        ]);
+
+        app(MarzbanPanelGateway::class)->syncActiveEntitlement($user, $entitlement->load('package'));
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request->method() === 'PUT'
+            && str_ends_with($request->url(), '/api/user/mq_99'));
+        Http::assertNotSent(fn ($request) => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/api/user'));
     }
 }

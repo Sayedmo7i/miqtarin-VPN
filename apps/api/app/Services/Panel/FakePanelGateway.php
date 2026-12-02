@@ -32,6 +32,7 @@ class FakePanelGateway implements PanelGateway
             'entitlement_id' => $entitlement?->id,
             'marzban_username' => $marzbanUsername,
             'payload' => MarzbanUserPayloadBuilder::build(
+                $user,
                 $marzbanUsername,
                 $entitlement,
                 config('marzban.default_inbounds', []),
