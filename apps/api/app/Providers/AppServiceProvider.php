@@ -50,5 +50,9 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(15)->by($key);
         });
+
+        RateLimiter::for('public-catalog', function (Request $request): Limit {
+            return Limit::perMinute(60)->by($request->ip());
+        });
     }
 }
