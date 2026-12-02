@@ -4,12 +4,15 @@
 
 ## 1) جسر الدفع عبر SMS (SMS Forwarder)
 
+مرجع إعداد مصر/جنيه وتجربة الويب هوك بعيّنة: [sms-bridge-egypt.md](./sms-bridge-egypt.md). تدوير السر: [secrets-rotation.md](./secrets-rotation.md) § SMS Bridge.
+
 | الفحص | المتوقع | إذا كان غير طبيعي |
 |-------|---------|-------------------|
 | آخر رسالة وصلت للويب هوك | خلال ساعات من آخر تحويل حقيقي | تأكد أن تطبيق **SMS Forwarder** شغّال على الموبايل المخصص، البطارية غير موفّرة للتطبيق، والنت شغّالة |
 | عدد فشل التحليل (`failed`) | قليل أو صفر يوميًا | راجع نص الرسالة في لوحة **سجل الرسائل**؛ قد يكون تغيّر في صيغة فودافون كاش / إنستا باي |
 | رسائل `awaiting_match` | تُعالج خلال ساعات مع طلبات شحن معلقة | طابق يدويًا من **طلبات الشحن المعلقة** أو اطلب من العميل إنشاء طلب بمبلغ مطابق |
-| سري الويب هوك | لا يُشارك في الدردشات أو السجلات | استخدم query `secret=` أو هيدر `X-Webhook-Secret` فقط على HTTPS |
+| سري الويب هوك | لا يُشارك في الدردشات أو السجلات | استخدم query `secret=` أو هيدر `X-Webhook-Secret` فقط على HTTPS؛ عند الشك دوّر السر |
+| دخان عيّنة (عند الشك) | `approved` / `awaiting_match` / `idempotent` | `SMS_WEBHOOK_SECRET=… ./scripts/app-host/smoke-sms-webhook.sh` ضد App Host |
 
 **API (أدمن):** `GET /api/admin/ops/sms-bridge` — آخر ويب هوك، وعداد الفشل (24 ساعة / الإجمالي).
 
@@ -17,11 +20,14 @@
 
 ## 2) Wasender (واتساب OTP والتنبيهات)
 
+مرجع المفاتيح ومسار الاختبار: [wasender-otp.md](./wasender-otp.md). تدوير المفتاح: [secrets-rotation.md](./secrets-rotation.md) § Wasender.
+
 | الفحص | المتوقع | إذا كان غير طبيعي |
 |-------|---------|-------------------|
 | جلسة الواتساب في لوحة Wasender | متصلة (Connected) | أعد مسح QR من [لوحة Wasender](https://wasenderapi.com/) |
-| OTP للعملاء | يصل خلال دقائق | تحقق من `WASENDER_API_KEY` على السيرفر؛ لا تُسجّل المفتاح في اللوج |
-| رسائل الخطأ في Laravel | بدون مفاتيح API أو كلمات مرور | راجع `storage/logs/laravel.log` بعد أي تعديل إعدادات |
+| `WASENDER_API_KEY` على App Host | مضبوط في `.env` فقط (غير committed) | املأ المفتاح من لوحة Wasender ثم `config:clear`؛ لا تكتب القيمة في Git |
+| OTP للعملاء | يصل خلال دقائق على واتساب | تحقق من المفتاح والجلسة؛ دخان: `./scripts/app-host/smoke-wasender-otp.sh` |
+| رسائل الخطأ في Laravel | بدون مفاتيح API أو كلمات مرور | راجع `storage/logs/laravel.log` بعد أي تعديل إعدادات؛ إن تسرّب المفتاح دوّره فورًا |
 
 ## 3) مزامنة Marzban (PanelGateway)
 
@@ -30,7 +36,7 @@
 | `MARZBAN_BASE_URL` و بيانات الأدمن | صحيحة على App Host | راجع `docs/ops/panel-gateway.md` و `docs/ops/marzban-vpn-host.md` |
 | آخر مزامنة ناجحة للمستخدم | `last_panel_synced_at` حديث بعد شراء/تفعيل باقة | افتح **API الأدمن:** `GET /api/admin/ops/panel-sync` لمن لديهم `last_panel_sync_error` |
 | أخطاء المزامنة | لا تتراكم على نفس الحساب | أصلح Marzban ثم أعد محاولة (شراء جديد أو تقديم الطابور يعيد المزامنة) |
-| تدوير سر الأدمن / تنظيف مستخدمي الدخان | بعد أي مشاركة لكلمة المرور أو بعد `muqtaren_smoke_*` | اتبع [secrets-rotation.md](./secrets-rotation.md) — **بدون** كتابة السر في Git |
+| تدوير سر الأدمن / تنظيف مستخدمي الدخان | بعد أي مشاركة لكلمة المرور أو بعد `muqtaren_smoke_*` | اتبع [secrets-rotation.md](./secrets-rotation.md) § Marzban — **بدون** كتابة السر في Git |
 
 ## 4) البنية التحتية (خفيفة)
 

@@ -17,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Live path: HttpWasenderClient + MarzbanPanelGateway for every non-test env
+        // (local/staging/production). PHPUnit uses fakes only. See docs/ops/wasender-otp.md.
         if ($this->app->environment('testing')) {
             $this->app->singleton(FakeWasenderClient::class, fn () => new FakeWasenderClient);
             $this->app->bind(WasenderClient::class, fn ($app) => $app->make(FakeWasenderClient::class));
