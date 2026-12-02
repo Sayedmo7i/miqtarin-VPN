@@ -1,5 +1,5 @@
-import { handleCustomerRegister } from "@/lib/bff-handlers";
+import { handleCustomerRegisterAndLogin } from "@/lib/customer-auth-bff";
 
 export async function POST(request: Request) {
-  return handleCustomerRegister(request);
+  return handleCustomerRegisterAndLogin(request);
 }
