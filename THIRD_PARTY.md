@@ -30,7 +30,32 @@
 
 ## shadcn/ui, Origin UI, and Magic UI (Pattern & Component Adaptations)
 
-- **Use:** Layout, card, search input, filter tab, and cursor surface patterns adapted into vanilla Blade, CSS, and JS in `apps/api` (`apps/api/public/css/admin.css`, `apps/api/public/css/welcome.css`, `apps/api/public/css/smooth-cursor.css`, `apps/api/public/js/smooth-cursor.js`).
+- **Use:** Layout, card, search input, filter tab, and cursor surface patterns adapted into vanilla Blade, CSS, and JS in `apps/api` (`apps/api/public/css/admin.css`, `apps/api/public/css/welcome.css`, `apps/api/public/css/smooth-cursor.css`, `apps/api/public/js/smooth-cursor.js`), plus `apps/web/components/ui/*`.
 - **Source:** [shadcn-ui/ui](https://github.com/shadcn-ui/ui), [origin-space/originui](https://github.com/origin-space/originui), [magicuidesign/magicui](https://github.com/magicuidesign/magicui).
 - **License:** [MIT License](https://opensource.org/license/mit).
-- **Notes:** Pure HTML/CSS/JS adaptations aligned to MUQTAREN design tokens (`--mq-*`); no runtime React or third-party CDN dependencies.
+- **Notes:** Aligned to MUQTAREN design tokens (`--mq-*`); no third-party runtime CDN dependencies.
+
+## Radix UI (`@radix-ui/*`)
+
+- **Use:** Accessible RTL-aware headless UI primitives (`DirectionProvider`, `Dialog`, `Tabs`, `Separator`, `Label`, `Slot`) in `apps/web`.
+- **Source:** [radix-ui/primitives](https://github.com/radix-ui/primitives).
+- **License:** [MIT License](https://opensource.org/license/mit).
+
+## Lucide React (`lucide-react`)
+
+- **Use:** Production UI iconography (`24×24`, `stroke-width: 1.75`) in `apps/web`.
+- **Source:** [lucide-icons/lucide](https://github.com/lucide-icons/lucide).
+- **License:** [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+
+## Framer Motion (`framer-motion`)
+
+- **Use:** GPU-safe (`opacity`/`transform` only) kinetic motion primitives and `<MotionConfig reducedMotion="user">` in `apps/web/components/motion/*`.
+- **Source:** [motiondivision/motion](https://github.com/motiondivision/motion).
+- **License:** [MIT License](https://opensource.org/license/mit).
+
+## UI Moments (Pattern Adaptations)
+
+- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`.
+- **Source:** [guanmo-ai/ui-moments](https://github.com/guanmo-ai/ui-moments).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS and `prefers-reduced-motion` support.
