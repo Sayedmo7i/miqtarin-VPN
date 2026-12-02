@@ -145,6 +145,9 @@ php /www/wwwroot/muqtaren-api/apps/api/artisan queue:work --sleep=1 --tries=3
 |-----|---------|
 | `GET /api/health` | App JSON: `{"status":"ok","service":"muqtaren-vpn"}` |
 | `GET /up` | Laravel framework health |
+| `GET /admin` (or `/admin/login`) | **Admin Web UI** on the **same App Host** (session + `admin` middleware). No separate admin domain. Root `/` may stay Laravel welcome/API-oriented. |
+
+Production example: `https://vpn.api.muqtaren.com/admin` — login with an `is_admin` user. Marzban (`https://marzban.muqtaren.com`) remains VPN infra only, not app billing admin.
 
 ```bash
 curl -sS "https://api.muqtaren.com/api/health"
@@ -235,6 +238,7 @@ Do **not** run Marzban install steps from this runbook; do **not** bind Laravel 
 - [ ] App Host site/VPS created **without** modifying unrelated aaPanel sites or Marzban
 - [ ] Production `.env` filled from `.env.example` (including `MARZBAN_*` + `WASENDER_*`); secrets not in git
 - [ ] `GET https://<app-host>/api/health` → 200 + `status=ok`
+- [ ] `GET https://<app-host>/admin` (or `/admin/login`) serves Admin UI; non-admins rejected
 - [ ] `scripts/app-host/smoke-https.sh` passes Sanctum login/me/logout
 - [ ] `MARZBAN_BASE_URL` points at VPN Host HTTPS URL
 - [ ] Wasender session Connected; OTP smoke documented/executed ([wasender-otp.md](./wasender-otp.md))
