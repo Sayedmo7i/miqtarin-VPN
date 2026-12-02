@@ -8,3 +8,6 @@ export { BreathOrb, type BreathOrbProps } from "./breath-orb";
 export { SplitText } from "./split-text";
 export { DecryptedText } from "./decrypted-text";
 export { useReducedMotionFlag } from "./use-reduced-motion";
+export { HoldToConfirm, type HoldToConfirmProps } from "./hold-to-confirm";
+export { StepTrack, type StepTrackProps, type StepTrackItem } from "./step-track";
+export { TideProgress, type TideProgressProps } from "./tide-progress";

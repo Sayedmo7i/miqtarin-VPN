@@ -55,10 +55,10 @@
 
 ## UI Moments (Pattern Adaptations)
 
-- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`, the download ring and copy button in `apps/web/components/download/*`, and the `/packages` `OdometerStepper` and `PlanPicker` in `apps/web/components/packages/*`.
+- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch`, `LeafTabs`, `HoldToConfirm` (`Hold to Confirm`), `StepTrack` (`Step Track`), and `TideProgress` (`Tide Progress`) in `apps/web/components/motion/*`, the download ring and copy button in `apps/web/components/download/*`, and the `/packages` `OdometerStepper` and `PlanPicker` in `apps/web/components/packages/*`.
 - **Source:** [guanmo-ai/ui-moments](https://github.com/guanmo-ai/ui-moments).
 - **License:** [MIT License](https://opensource.org/license/mit).
-- **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS and `prefers-reduced-motion` support.
+- **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS, GPU-only `opacity`/`transform` motion (`scaleX` + `origin-left rtl:origin-right`), and `prefers-reduced-motion` support.
 
 ## React Bits (Decrypted Text)
 
