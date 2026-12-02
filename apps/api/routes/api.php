@@ -15,6 +15,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MeEmailController;
 use App\Http\Controllers\MePhoneController;
 use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PaymentGatewayController;
 use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\StoreController;
@@ -48,7 +49,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/me/phone/verify-otp', [MePhoneController::class, 'verifyOtp']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/packages', [PackageCatalogController::class, 'index']);
+    Route::get('/payment-gateways', [PaymentGatewayController::class, 'index']);
     Route::get('/wallet', [WalletController::class, 'show']);
+    Route::get('/recharges', [RechargeController::class, 'index']);
     Route::post('/recharges', [RechargeController::class, 'store']);
     Route::post('/store/purchase', [StoreController::class, 'purchase']);
     Route::get('/entitlements', [EntitlementController::class, 'index']);
