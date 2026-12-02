@@ -195,11 +195,12 @@ export MARZBAN_ADMIN_PASS='...'
 
 ## 6. ربط Laravel (App Host) — تذكير
 
+- نشر App Host (موقع aaPanel أو VPS منفصل): [app-host-deploy.md](./app-host-deploy.md).
 - متغيرات بيئة على App Host (إنتاج MUQTAREN):  
   `MARZBAN_BASE_URL=https://marzban.muqtaren.com`  
   مع `MARZBAN_ADMIN_USER` / `MARZBAN_ADMIN_PASS` و`MARZBAN_VLESS_INBOUNDS` (افتراضي `VLESS TCP REALITY`).  
   التفاصيل: [panel-gateway.md](./panel-gateway.md). **لا** تضع كلمات المرور في Git.
-- **لا** تنسخ Marzban داخل `apps/api` أو نفس السيرفر مع المتجر إن أمكن.
+- **لا** تنسخ Marzban داخل `apps/api` أو داخل حاوية Marzban.
 - خريطة الحسابات: [ADR 0014 — مستخدم Marzban واحد لكل Account](../adr/0014-one-marzban-user-per-account.md).
 
 ---

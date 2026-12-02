@@ -13,6 +13,7 @@ return [
     |
     | Live VPN Host example: https://marzban.muqtaren.com
     | Never commit MARZBAN_ADMIN_PASS or other secrets — set them on the App Host only.
+    | See docs/ops/app-host-deploy.md and docs/ops/panel-gateway.md.
     |
     */
     'base_url' => rtrim((string) env('MARZBAN_BASE_URL', ''), '/'),

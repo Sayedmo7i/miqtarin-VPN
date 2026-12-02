@@ -34,7 +34,7 @@
 
 ## 4) البنية التحتية (خفيفة)
 
-- **صحة API:** `GET /api/health` → `{ "status": "ok" }`
+- **صحة API:** `GET /api/health` → `{ "status": "ok" }` (نشر App Host: [app-host-deploy.md](./app-host-deploy.md))
 - **Cloudflare / DNS:** السجل يشير لـ App Host؛ TLS ساري
 - **نسخ احتياطي:** قاعدة البيانات وملف `.env` (بدون رفعها لـ Git)
 
