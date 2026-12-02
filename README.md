@@ -40,13 +40,16 @@ export PATH="/opt/flutter/bin:$PATH"
 cd apps/mobile
 flutter pub get
 flutter run -d windows   # Windows desktop (enabled in project)
-# Android emulator API: flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
-# flutter run -d <android-device>   # needs Android SDK / emulator
+# Production App Host (default): https://vpn.api.muqtaren.com/api
+# Android vs live API:
+#   flutter run -d <android-device> --dart-define=API_BASE_URL=https://vpn.api.muqtaren.com/api
+# Local API on emulator:
+#   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
 ```
 
-Auth screens call `POST /api/register`, `POST /api/login`, and `GET /api/me` (default base `http://127.0.0.1:8000/api`). Tokens are stored with `flutter_secure_storage`.
+Auth screens call `POST /api/register`, `POST /api/login`, and `GET /api/me`. Default API base is the live App Host (`https://vpn.api.muqtaren.com/api`); override with `--dart-define=API_BASE_URL=...` (see `apps/mobile/lib/core/config/api_config.dart`). Tokens are stored with `flutter_secure_storage`.
 
-After login, the app tabs cover **wallet** (`GET /api/wallet`, `POST /api/recharges`), **store** (`GET /api/packages`, `POST /api/store/purchase`), and **entitlements** (`GET /api/entitlements`). On the Android emulator, point the API at the host machine with `10.0.2.2` (see `flutter run` example above).
+After login, the app tabs cover **wallet** (`GET /api/wallet`, `POST /api/recharges`), **store** (`GET /api/packages`, `POST /api/store/purchase`), and **entitlements** (`GET /api/entitlements`). Android E2E checklist: [`docs/ops/android-e2e-checklist.md`](docs/ops/android-e2e-checklist.md).
 
 **Android debug build** (when SDK is installed):
 

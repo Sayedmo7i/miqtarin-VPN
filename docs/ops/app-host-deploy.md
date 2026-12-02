@@ -155,10 +155,14 @@ Sanctum **Bearer** tokens (mobile): `POST /api/login` → `GET /api/me` with `Au
 Automated (from a machine that can reach the App Host):
 
 ```bash
-export APP_BASE_URL=https://api.muqtaren.com
+export APP_BASE_URL=https://vpn.api.muqtaren.com
 # optional: SMOKE_USERNAME / SMOKE_PASSWORD
 ./scripts/app-host/smoke-https.sh
+# Customer path through export-profile (Android Connect is device-only):
+./scripts/app-host/smoke-e2e-customer.sh
 ```
+
+Android register → purchase → Connect: [android-e2e-checklist.md](./android-e2e-checklist.md).
 
 Manual equivalent:
 
