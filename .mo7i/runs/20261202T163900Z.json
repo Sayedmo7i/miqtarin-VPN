@@ -1,0 +1,50 @@
+{
+  "timestamp": "2026-12-02T16:39:00Z",
+  "task": "Review subagent commit c4e234d and selectively adopt non-redundant hardening improvements onto t3/476e055a",
+  "domain": "web+api+security+docs",
+  "phasesExecuted": [
+    "1. INTAKE",
+    "6. TASK CLASSIFICATION",
+    "12. EXECUTION",
+    "13. QUALITY VALIDATION",
+    "14. KNOWLEDGE & PROFILE UPDATE",
+    "15. SAFE CLEANUP",
+    "16. FINAL REPORT"
+  ],
+  "skillsRead": [
+    "mo7i",
+    "muqtaren-brand",
+    "poteto-mode"
+  ],
+  "skillsExcluded": [],
+  "skillsInstalled": [],
+  "toolsCalled": [
+    "run_command",
+    "view_file",
+    "replace_file_content",
+    "write_to_file",
+    "manage_task",
+    "link_pull_request"
+  ],
+  "gapReport": "no gap",
+  "status": "PASS",
+  "checks": {
+    "phpunit": "132/132 (842 assertions)",
+    "pint": "PASS",
+    "composerAudit": "No security vulnerability advisories found",
+    "tsc": "PASS",
+    "eslint": "PASS (0 errors; 3 pre-existing DataURL img warnings)",
+    "vitest": "9 files, 58 tests PASS",
+    "nextBuild": "PASS (38 app routes, 30 page entries)",
+    "playwrightGuidesE2e": "2/2 PASS",
+    "impeccableDetectGuides": "0 issues",
+    "npmAuditOmitDev": "2 transitive advisories in next->postcss<=8.5.22 (build-time only; fix requires Next 16)"
+  },
+  "notes": {
+    "adoptedFromC4e234d": [
+      "apps/web/.env.example (NEXT_PUBLIC_SITE_URL)",
+      "apps/api/tests/Feature/SecurityHardeningTest.php (/api/entitlements/active/export throttle assertion)"
+    ],
+    "integrationPr": 44
+  }
+}

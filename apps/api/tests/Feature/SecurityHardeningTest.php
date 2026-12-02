@@ -60,10 +60,12 @@ class SecurityHardeningTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user, ['customer']);
 
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $this->getJson('/api/export-profile')->assertNotFound();
+            $this->getJson('/api/entitlements/active/export')->assertNotFound();
         }
 
         $this->getJson('/api/export-profile')->assertStatus(429);
+        $this->getJson('/api/entitlements/active/export')->assertStatus(429);
     }
 }

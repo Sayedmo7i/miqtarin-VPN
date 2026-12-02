@@ -8,7 +8,7 @@
 ## 1. Content Security Policy (CSP) & HTTP Security Headers
 
 ### `apps/web` (`apps/web/middleware.ts` + `apps/web/lib/security-headers.ts`)
-- **Per-request nonce CSP**: Middleware generates a fresh 128-bit cryptographic nonce (`crypto.getRandomValues`) on every request, attaches `x-nonce` + `content-security-policy` to request headers (consumed natively by Next.js 15 App Router SSR script tags and `<Script src="/theme-init.js" nonce={cspNonce} />`), and sets `Content-Security-Policy` on all responses:
+- **Per-request nonce CSP**: Middleware generates a fresh 128-bit cryptographic nonce (`crypto.getRandomValues`) on every request, attaches `x-nonce` + `content-security-policy` to request headers (consumed natively by Next.js 15 App Router SSR script tags, while static first-party `<Script src="/theme-init.js" />` loads under `'self'`), and sets `Content-Security-Policy` on all responses:
   - `default-src 'self'`
   - `script-src 'self' 'nonce-<nonce>'` (`'unsafe-eval'` strictly gated to `NODE_ENV !== 'production'`)
   - `style-src 'self' 'unsafe-inline'`
