@@ -25,13 +25,13 @@ class AuthController extends Controller
     {
         $user = User::query()->where('username', $request->validated('username'))->first();
 
-        if ($user === null || ! Hash::check($request->validated('password'), $user->password)) {
+        if ($user === null || $user->password === null || ! Hash::check($request->validated('password'), $user->password)) {
             throw ValidationException::withMessages([
                 'username' => [__('auth.failed')],
             ]);
         }
 
-        $token = $user->createToken('api')->plainTextToken;
+        $token = $user->createToken('api', ['customer'])->plainTextToken;
 
         return response()->json([
             'user' => $this->accountPayload($user),

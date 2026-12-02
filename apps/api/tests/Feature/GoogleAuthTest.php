@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
@@ -96,5 +97,56 @@ class GoogleAuthTest extends TestCase
             ->assertJsonStructure(['token']);
 
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_google_redirect_accepts_allowlisted_redirect_uri(): void
+    {
+        Socialite::fake('google');
+
+        $response = $this->getJson('/api/auth/google/redirect?redirect_uri='.urlencode('https://vpn.muqtaren.com/auth/google/callback'));
+
+        $response->assertOk()
+            ->assertJsonStructure(['url']);
+    }
+
+    public function test_google_redirect_rejects_unlisted_redirect_uri_with_422(): void
+    {
+        Socialite::fake('google');
+
+        $this->getJson('/api/auth/google/redirect?redirect_uri='.urlencode('https://evil.example.com/callback'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['redirect_uri']);
+
+        $this->getJson('/api/auth/google/redirect?redirect_uri='.urlencode('https://vpn.muqtaren.com/auth/google/callback.evil.com'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['redirect_uri']);
+
+        $this->getJson('/api/auth/google/redirect?redirect_uri=')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['redirect_uri']);
+    }
+
+    public function test_google_callback_rejects_unlisted_redirect_uri_and_issues_customer_ability(): void
+    {
+        Socialite::fake('google', SocialiteUser::fake([
+            'id' => 'google-allowlist-1',
+            'email' => 'oauth.user@gmail.com',
+        ]));
+
+        $this->getJson('/api/auth/google/callback?redirect_uri='.urlencode('https://evil.example.com/steal'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['redirect_uri']);
+
+        $this->assertDatabaseCount('users', 0);
+
+        $response = $this->getJson('/api/auth/google/callback?redirect_uri='.urlencode('https://vpn.muqtaren.com/auth/google/callback'));
+
+        $response->assertOk()
+            ->assertJsonStructure(['token', 'user' => ['id', 'username', 'created_at']]);
+
+        $token = $response->json('token');
+        $accessToken = PersonalAccessToken::findToken($token);
+        $this->assertNotNull($accessToken);
+        $this->assertSame(['customer'], $accessToken->abilities);
     }
 }

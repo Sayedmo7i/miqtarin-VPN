@@ -51,7 +51,7 @@ class AdminAppReleaseCrudTest extends TestCase
     public function test_admin_can_crud_app_releases(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $create = $this->postJson('/api/admin/releases', $this->validAndroidPayload());
         $create->assertCreated()
@@ -101,7 +101,7 @@ class AdminAppReleaseCrudTest extends TestCase
     public function test_admin_release_validation_rejects_non_https_urls(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         foreach ([
             'http://cdn.muqtaren.com/app.apk',
@@ -128,7 +128,7 @@ class AdminAppReleaseCrudTest extends TestCase
     public function test_admin_release_validation_enforces_sha256_for_binary_platforms(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         // Missing sha256 for android
         $missingSha = $this->validAndroidPayload();

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -62,6 +63,10 @@ class AuthTest extends TestCase
             ->assertJsonPath('user.username', 'loginuser')
             ->assertJsonStructure(['token'])
             ->assertJsonMissing(['password']);
+
+        $accessToken = PersonalAccessToken::findToken($response->json('token'));
+        $this->assertNotNull($accessToken);
+        $this->assertSame(['customer'], $accessToken->abilities);
     }
 
     public function test_login_rejects_bad_credentials(): void

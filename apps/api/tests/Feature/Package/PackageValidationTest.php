@@ -31,7 +31,7 @@ class PackageValidationTest extends TestCase
     public function test_create_package_requires_connection_profile_fields(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $response = $this->postJson('/api/admin/packages', [
             'name' => 'Incomplete',
@@ -53,7 +53,7 @@ class PackageValidationTest extends TestCase
     public function test_tls_profile_requires_sni(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $payload = $this->validPayload();
         unset($payload['profile_sni']);
@@ -67,7 +67,7 @@ class PackageValidationTest extends TestCase
     public function test_reality_profile_requires_sni(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $payload = $this->validPayload();
         $payload['profile_security'] = 'reality';
@@ -82,7 +82,7 @@ class PackageValidationTest extends TestCase
     public function test_valid_package_passes_validation(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $response = $this->postJson('/api/admin/packages', $this->validPayload());
 

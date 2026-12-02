@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController as AdminAccountController;
 use App\Http\Controllers\Admin\AppReleaseController as AdminAppReleaseController;
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OpsController as AdminOpsController;
 use App\Http\Controllers\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Admin\RechargeController as AdminRechargeController;
@@ -53,9 +56,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/entitlements/active/export', [ExportProfileController::class, 'show']);
 });
 
-Route::middleware(['auth:sanctum', 'admin'])
+Route::post('/admin/auth/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:admin-login');
+
+Route::middleware(['auth:sanctum', 'admin', 'abilities:admin'])
     ->prefix('admin')
     ->group(function () {
+        Route::post('auth/logout', [AdminAuthController::class, 'logout']);
+        Route::get('dashboard', AdminDashboardController::class);
+        Route::get('accounts', [AdminAccountController::class, 'index']);
         Route::apiResource('packages', AdminPackageController::class);
         Route::apiResource('releases', AdminAppReleaseController::class);
         Route::get('recharges', [AdminRechargeController::class, 'index']);

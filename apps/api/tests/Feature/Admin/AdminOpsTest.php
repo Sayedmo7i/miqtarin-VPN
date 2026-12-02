@@ -22,7 +22,7 @@ class AdminOpsTest extends TestCase
     public function test_admin_sms_bridge_ops_summary(): void
     {
         Carbon::setTestNow('2026-06-15 10:00:00');
-        Sanctum::actingAs(User::factory()->admin()->create());
+        Sanctum::actingAs(User::factory()->admin()->create(), ['admin']);
 
         $success = SmsLog::query()->create([
             'channel' => SmsLog::CHANNEL_SMS_WEBHOOK,
@@ -80,7 +80,7 @@ class AdminOpsTest extends TestCase
             'last_panel_synced_at' => now(),
         ]);
 
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $this->getJson('/api/admin/ops/panel-sync')
             ->assertOk()
