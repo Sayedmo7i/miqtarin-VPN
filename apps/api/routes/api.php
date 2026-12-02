@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppReleaseController as AdminAppReleaseController;
 use App\Http\Controllers\Admin\OpsController as AdminOpsController;
 use App\Http\Controllers\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Admin\RechargeController as AdminRechargeController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MeEmailController;
 use App\Http\Controllers\MePhoneController;
 use App\Http\Controllers\PackageCatalogController;
+use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\WalletController;
@@ -22,6 +24,13 @@ Route::get('/health', function () {
         'service' => 'muqtaren-vpn',
     ]);
 });
+
+Route::middleware('throttle:public-catalog')
+    ->prefix('public')
+    ->group(function () {
+        Route::get('/packages', [PublicCatalogController::class, 'packages']);
+        Route::get('/releases', [PublicCatalogController::class, 'releases']);
+    });
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login');
@@ -48,6 +57,7 @@ Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
     ->group(function () {
         Route::apiResource('packages', AdminPackageController::class);
+        Route::apiResource('releases', AdminAppReleaseController::class);
         Route::get('recharges', [AdminRechargeController::class, 'index']);
         Route::post('recharges/{recharge}/approve', [AdminRechargeController::class, 'approve']);
         Route::post('recharges/{recharge}/reject', [AdminRechargeController::class, 'reject']);
