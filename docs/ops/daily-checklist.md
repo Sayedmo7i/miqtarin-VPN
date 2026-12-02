@@ -30,6 +30,7 @@
 | `MARZBAN_BASE_URL` و بيانات الأدمن | صحيحة على App Host | راجع `docs/ops/panel-gateway.md` و `docs/ops/marzban-vpn-host.md` |
 | آخر مزامنة ناجحة للمستخدم | `last_panel_synced_at` حديث بعد شراء/تفعيل باقة | افتح **API الأدمن:** `GET /api/admin/ops/panel-sync` لمن لديهم `last_panel_sync_error` |
 | أخطاء المزامنة | لا تتراكم على نفس الحساب | أصلح Marzban ثم أعد محاولة (شراء جديد أو تقديم الطابور يعيد المزامنة) |
+| تدوير سر الأدمن / تنظيف مستخدمي الدخان | بعد أي مشاركة لكلمة المرور أو بعد `muqtaren_smoke_*` | اتبع [secrets-rotation.md](./secrets-rotation.md) — **بدون** كتابة السر في Git |
 
 ## 4) البنية التحتية (خفيفة)
 
