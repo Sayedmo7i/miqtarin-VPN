@@ -72,6 +72,34 @@
 - **Source:** [TanStack/table](https://github.com/TanStack/table).
 - **License:** [MIT License](https://opensource.org/license/mit).
 
+## Magic UI landing ports (`apps/web/components/effects`)
+
+- **Use:** `AnimatedBeam`, `NumberTicker`, `Marquee`, `BorderBeam`, and `ShimmerButton` on the public landing page. Motion is limited to `opacity` and `transform`, with a static diagram under `prefers-reduced-motion`.
+- **Source:** [magicuidesign/magicui](https://github.com/magicuidesign/magicui) ([Animated Beam](https://magicui.design/docs/components/animated-beam), [Number Ticker](https://magicui.design/docs/components/number-ticker), [Marquee](https://magicui.design/docs/components/marquee), [Border Beam](https://magicui.design/docs/components/border-beam), [Shimmer Button](https://magicui.design/docs/components/shimmer-button)).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Reimplemented locally against `--mq-*`. No runtime CDN.
+
+## Aceternity UI free spotlight and beams
+
+- **Use:** Soft `Spotlight` and static `BackgroundBeams` behind the tunnel simulator (`apps/web/components/effects/spotlight.tsx`, `apps/web/components/effects/background-beams.tsx`).
+- **Source:** Free components on [ui.aceternity.com](https://ui.aceternity.com/components/spotlight) and [background-beams](https://ui.aceternity.com/components/background-beams).
+- **License:** MIT for the free components used here. Paid Aceternity components were not imported.
+- **Notes:** Re-themed to `--mq-*`, clipped inside the obsidian panel, no neon glow, no CDN.
+
+## 21st.dev hero bento and before/after
+
+- **Use:** Asymmetric hero bento (`apps/web/components/landing/hero-bento.tsx`) and the manual-paste versus one-tap comparison (`apps/web/components/landing/before-after.tsx`).
+- **Source:** Pattern reference from free blocks on [21st.dev](https://21st.dev/).
+- **License:** MIT where the referenced block is MIT. This repo ships an original RTL layout, not a copied Pro block.
+- **Notes:** Logical CSS only. Comparison uses the existing `LeafTabs` control.
+
+## React Bits text motion
+
+- **Use:** Word-level `SplitText` and `DecryptedText` in `apps/web/components/motion`. Arabic words stay intact so letter shaping is preserved. The decrypted line is a labeled demo host on `.invalid`.
+- **Source:** [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) (`SplitText`, `DecryptedText`). `BlurText` was not ported because blur is outside the opacity/transform motion limit.
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Local implementation. No runtime CDN.
+
 ## Playwright (`@playwright/test`)
 
 - **Use:** Automated Chromium browser E2E, RTL layout, and Light/Dark visual regression verification in `apps/web` (devDependency only).

@@ -1,0 +1,195 @@
+/* Vendored motion, opacity and transform only.
+   Magic UI, Aceternity free Spotlight / BackgroundBeams, React Bits word rise.
+   Colors resolve through --mq-* variables. */
+
+.mq-inline-size {
+  container-type: inline-size;
+}
+
+.mq-split-word {
+  display: inline-block;
+  animation: mq-split-rise 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes mq-split-rise {
+  from {
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mq-marquee {
+  container-type: inline-size;
+}
+
+.mq-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mq-marquee 36s linear infinite;
+}
+
+.mq-marquee-track > div {
+  box-sizing: border-box;
+  min-width: 100cqi;
+  justify-content: space-between;
+  padding-inline: 1.5rem;
+}
+
+.mq-marquee:hover .mq-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes mq-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mq-beam-line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  height: 1px;
+  background: color-mix(in srgb, var(--mq-emerald) 40%, transparent);
+  transform: translate3d(0, -50%, 0);
+}
+
+.mq-beam-dot {
+  position: absolute;
+  inset-block-start: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--mq-emerald);
+}
+
+.mq-beam-idle {
+  inset-inline-start: 0;
+  opacity: 0.4;
+  transform: translate3d(0, -50%, 0);
+}
+
+.mq-beam-hold {
+  inset-inline-start: 50%;
+  margin-inline-start: -5px;
+  background: var(--mq-gold);
+  transform: translate3d(0, -50%, 0);
+}
+
+.mq-beam-end {
+  inset-inline-end: 0;
+  transform: translate3d(0, -50%, 0);
+}
+
+.mq-beam-travel {
+  inset-inline-start: 0;
+  animation: mq-beam-travel 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes mq-beam-travel {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(calc(-100cqi + 10px), -50%, 0);
+  }
+}
+
+.mq-border-beam {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  height: 2px;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(
+    to inline-start,
+    transparent,
+    var(--mq-emerald),
+    transparent
+  );
+}
+
+.mq-border-beam.is-animated {
+  animation: mq-border-beam 2.4s linear infinite;
+}
+
+.mq-border-beam.is-static {
+  inset-inline: 0;
+  width: auto;
+  background: var(--mq-emerald);
+  opacity: 0.9;
+}
+
+@keyframes mq-border-beam {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-260cqi, 0, 0);
+  }
+}
+
+.mq-shimmer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    to inline-start,
+    transparent,
+    color-mix(in srgb, var(--mq-canvas) 70%, transparent),
+    transparent
+  );
+  animation: mq-shimmer 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes mq-shimmer {
+  from {
+    opacity: 0;
+    transform: translate3d(60%, 0, 0);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-240%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-split-word,
+  .mq-marquee-track,
+  .mq-beam-travel,
+  .mq-border-beam.is-animated,
+  .mq-shimmer {
+    animation: none !important;
+  }
+
+  .mq-marquee-track {
+    width: 100%;
+    max-width: 100%;
+    transform: none;
+  }
+
+  .mq-marquee-track > div:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline-end: 0;
+  }
+
+  .mq-marquee-clone,
+  .mq-shimmer {
+    display: none;
+  }
+}

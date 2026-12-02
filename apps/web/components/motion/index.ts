@@ -4,3 +4,7 @@ export { TactileButton, type TactileButtonProps } from "./tactile-button";
 export { InkSwitch, type InkSwitchProps } from "./ink-switch";
 export { LeafTabs, type LeafTabsProps, type LeafTabItem } from "./leaf-tabs";
 export { SmoothCursor } from "./smooth-cursor";
+export { BreathOrb, type BreathOrbProps } from "./breath-orb";
+export { SplitText } from "./split-text";
+export { DecryptedText } from "./decrypted-text";
+export { useReducedMotionFlag } from "./use-reduced-motion";
