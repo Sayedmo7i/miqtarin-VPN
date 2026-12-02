@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "إنشاء حساب جديد",
   description:
     "أنشئ حساباً جديداً في مُقْتَرِن VPN وفعّل رقم الواتساب والبريد الإلكتروني بخطوات آمنة.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

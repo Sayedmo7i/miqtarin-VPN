@@ -140,3 +140,10 @@
 - **Use:** Automated Chromium browser E2E, RTL layout, and Light/Dark visual regression verification in `apps/web` (devDependency only).
 - **Source:** [microsoft/playwright](https://github.com/microsoft/playwright).
 - **License:** [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Tailark, Park UI & Magic UI (Guide Patterns)
+
+- **Use:** RTL FAQ accordion (`apps/web/components/guides/faq-accordion.tsx`), trust callout (`apps/web/components/guides/guides-hub.tsx`), sticky table-of-contents / copyable SHA-256 verification blocks (`apps/web/components/guides/guide-article-shell.tsx`, `apps/web/app/guides/verify-download/page.tsx`), and GPU `scaleX` reading progress indicator (`apps/web/components/guides/reading-progress.tsx`).
+- **Source:** [tailark.com](https://tailark.com/), [park-ui.com](https://park-ui.com/), [magicui.design](https://magicui.design/).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Ported locally to `--mq-*` tokens with RTL logical properties (`origin-left rtl:origin-right`) and `prefers-reduced-motion` support; zero runtime CDNs.

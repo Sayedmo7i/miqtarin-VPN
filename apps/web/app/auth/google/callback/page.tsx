@@ -5,6 +5,10 @@ import { GoogleCallbackClient } from "@/components/auth/google-callback-client";
 export const metadata: Metadata = {
   title: "تأكيد الدخول عبر Google",
   description: "استكمال تسجيل الدخول عبر Google إلى مُقْتَرِن VPN.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

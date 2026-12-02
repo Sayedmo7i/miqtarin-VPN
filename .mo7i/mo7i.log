@@ -64,3 +64,16 @@
   Installed: [shadcn, nextjs-app-router-patterns, tailwind-design-system, playwright-best-practices]
   Phases: [8, 9, 12, 13, 14, 16]
   RunLog: .mo7i/runs/20261202T070100Z.json
+[2026-12-02T07:02:00Z] TASK: "Merge #35, verify 135 API tests + audit, update PR #44, launch #36 + UI recipe exploration" | DOMAIN: integration+orchestration | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, replace_file_content, write_to_file, delegate_task]
+  Skills: [mo7i, poteto-mode, implement-spec]
+  Installed: []
+  Phases: [11, 12, 13, 14, 16]
+  RunLog: .mo7i/runs/20261202T070200Z.json
+[2026-12-02T16:34:00Z] TASK: "Ticket 34 (#43): Interactive Guides (/guides/*), Technical SEO, Strict CSP, Security Audit & Runbooks; close Epic #33" | DOMAIN: web+api+security+docs | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, write_to_file, replace_file_content, manage_task, link_pull_request]
+  Skills: [mo7i, muqtaren-brand, poteto-mode, principle-prove-it-works, principle-boundary-discipline]
+  Installed: []
+  Phases: [1, 2, 3, 6, 7, 11, 12, 13, 14, 15, 16]
+  Checks: phpunit=132/132(841), pint=PASS, composer-audit=clean, tsc=PASS, lint=PASS, vitest=58/58, next-build=31/31, playwright=34/34, impeccable-detect-guides=0, npm-audit-omit-dev=2-postcss-in-next15
+  RunLog: .mo7i/runs/20261202T163400Z.json

@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: "بوابة العميل",
   description:
     "إدارة محفظة الجنيه المصري، شحن فودافون كاش وإنستاباي، شراء الباقات، واستخراج رابط Export Profile.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

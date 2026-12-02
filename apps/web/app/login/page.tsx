@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "تسجيل الدخول",
   description:
     "سجّل الدخول إلى حسابك في مُقْتَرِن VPN عبر اسم المستخدم أو Google للوصول إلى بوابة العميل.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

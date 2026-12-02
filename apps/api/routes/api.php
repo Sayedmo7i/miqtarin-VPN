@@ -52,11 +52,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/payment-gateways', [PaymentGatewayController::class, 'index']);
     Route::get('/wallet', [WalletController::class, 'show']);
     Route::get('/recharges', [RechargeController::class, 'index']);
-    Route::post('/recharges', [RechargeController::class, 'store']);
+    Route::post('/recharges', [RechargeController::class, 'store'])->middleware('throttle:recharges');
     Route::post('/store/purchase', [StoreController::class, 'purchase']);
     Route::get('/entitlements', [EntitlementController::class, 'index']);
-    Route::get('/export-profile', [ExportProfileController::class, 'show']);
-    Route::get('/entitlements/active/export', [ExportProfileController::class, 'show']);
+    Route::get('/export-profile', [ExportProfileController::class, 'show'])->middleware('throttle:export-profile');
+    Route::get('/entitlements/active/export', [ExportProfileController::class, 'show'])->middleware('throttle:export-profile');
 });
 
 Route::post('/admin/auth/login', [AdminAuthController::class, 'login'])

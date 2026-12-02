@@ -54,5 +54,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-catalog', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->ip());
         });
+
+        RateLimiter::for('recharges', function (Request $request): Limit {
+            $identifier = $request->user()?->id ?? $request->ip();
+
+            return Limit::perMinute(10)->by((string) $identifier);
+        });
+
+        RateLimiter::for('export-profile', function (Request $request): Limit {
+            $identifier = $request->user()?->id ?? $request->ip();
+
+            return Limit::perMinute(20)->by((string) $identifier);
+        });
     }
 }

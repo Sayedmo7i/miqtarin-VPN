@@ -344,6 +344,11 @@ export function PortalDashboard({
             }}
             onUnauthorized={handleUnauthorized}
             onPurchased={async (entitlement) => {
+              setEntitlements((prev) =>
+                prev.some((item) => item.id === entitlement.id)
+                  ? prev
+                  : [...prev, entitlement],
+              );
               setBannerMessage(
                 entitlement.status === "active"
                   ? `تم شراء وتفعيل باقة ${entitlement.package_name ?? ""} بنجاح.`

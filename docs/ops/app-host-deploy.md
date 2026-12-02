@@ -98,7 +98,14 @@ MARZBAN_VLESS_INBOUNDS="VLESS TCP REALITY"
 WASENDER_API_KEY=<secret>
 WASENDER_API_URL=https://www.wasenderapi.com/api/send-message
 WASENDER_OTP_TTL_MINUTES=10
-# GOOGLE_* if using Google login
+
+# CORS & Google OAuth allowlist (Ticket 26 / Pure-API cutover)
+FRONTEND_URL=https://vpn.muqtaren.com
+ADMIN_FRONTEND_URL=https://admin.vpn.muqtaren.com
+GOOGLE_CLIENT_ID=<client-id>
+GOOGLE_CLIENT_SECRET=<client-secret>
+GOOGLE_REDIRECT_URI="${APP_URL}/api/auth/google/callback"
+GOOGLE_ALLOWED_REDIRECT_URIS=https://vpn.muqtaren.com/auth/google/callback
 ```
 
 Full key list: [`apps/api/.env.example`](../../apps/api/.env.example).
@@ -139,19 +146,22 @@ php /www/wwwroot/muqtaren-api/apps/api/artisan queue:work --sleep=1 --tries=3
 
 ---
 
-## 4. Health endpoints (must return 200)
+## 4. Pure-API Cutover & Health Endpoints
+
+`apps/api` operates in **pure-API mode** (`vpn.api.muqtaren.com`) with zero customer or admin Blade HTML UI. Customer portal runs on `https://vpn.muqtaren.com` and operator admin console runs isolated on `https://admin.vpn.muqtaren.com` (see [web-deploy.md](./web-deploy.md)).
 
 | URL | Purpose |
 |-----|---------|
+| `GET /` | Pure-API status JSON: `{"status":"ok","service":"muqtaren-vpn","mode":"pure-api"}` |
 | `GET /api/health` | App JSON: `{"status":"ok","service":"muqtaren-vpn"}` |
 | `GET /up` | Laravel framework health |
-| `GET /admin` (or `/admin/login`) | **Admin Web UI** on the **same App Host** (session + `admin` middleware). No separate admin domain. Root `/` may stay Laravel welcome/API-oriented. |
-
-Production example: `https://vpn.api.muqtaren.com/admin` — login with an `is_admin` user. Marzban (`https://marzban.muqtaren.com`) remains VPN infra only, not app billing admin.
+| `POST /api/admin/auth/login` | Admin Sanctum token (`['admin']` ability; `403` for non-admin users; `throttle:admin-login`) |
+| `GET /api/admin/*` | JSON operator APIs consumed server-side by the `admin.vpn.muqtaren.com` BFF (`SecurityHeaders` adds `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow`) |
 
 ```bash
-curl -sS "https://api.muqtaren.com/api/health"
-curl -sS -o /dev/null -w "%{http_code}\n" "https://api.muqtaren.com/up"
+curl -sS "https://vpn.api.muqtaren.com/"
+curl -sS "https://vpn.api.muqtaren.com/api/health"
+curl -sS -o /dev/null -w "%{http_code}\n" "https://vpn.api.muqtaren.com/up"
 ```
 
 ---
