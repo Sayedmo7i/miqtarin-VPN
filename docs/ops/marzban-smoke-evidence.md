@@ -1,33 +1,37 @@
-# Marzban local smoke — evidence (issue #3)
+# Marzban live smoke — evidence (issue #3)
 
 **Date:** 2026-12-01  
-**Environment:** CI/agent sandbox  
-
-## Attempt
-
-1. Installed `docker.io` via apt (20.10.24).
-2. `service docker start` / `dockerd`: daemon did not become available (`Cannot connect to the Docker daemon`; `mkdir: cannot create directory 'cpu': Read-only file system` during start).
+**Environment:** VPN Host `marzban.muqtaren.com` (aaPanel + Docker `muqtaren-marzban`)
 
 ## Result
 
 | Step | Status |
 |------|--------|
-| `docker compose up` (deploy/marzban) | **BLOCKED** — Docker daemon unavailable in this environment |
-| `scripts/marzban/smoke-api.sh` against live Marzban | **BLOCKED** — no running instance |
+| Dashboard reachable | **PASS** — `https://marzban.muqtaren.com/dashboard/` → HTTP 200 |
+| Admin token `POST /api/admin/token` | **PASS** |
+| Create + read user via API (`scripts/marzban/smoke-api.sh`) | **PASS** |
+| VLESS inbound present | **PASS** — `VLESS TCP REALITY` on port **8443**, SNI `ea.com` |
+| App Host kept separate | **PASS** — Marzban only under `/opt/muqtaren-marzban`; panel proxied; sites/t3code untouched |
 
-## Operator next steps
-
-On a real VPN Host or dev machine with working Docker:
+## Commands used (operator)
 
 ```bash
-cd deploy/marzban && cp .env.example .env
-# set SUDO_PASSWORD in .env
-docker compose up -d
-# wait ~30s for first boot
-export MARZBAN_BASE_URL=http://127.0.0.1:8000
-export MARZBAN_ADMIN_USER=marzban_admin
-export MARZBAN_ADMIN_PASS='...'
-../../scripts/marzban/smoke-api.sh
+export MARZBAN_BASE_URL=https://marzban.muqtaren.com
+export MARZBAN_ADMIN_USER='…'
+export MARZBAN_ADMIN_PASS='…'
+./scripts/marzban/smoke-api.sh
 ```
 
-Or use production install per `docs/ops/marzban-vpn-host.md` and run the same script with `MARZBAN_BASE_URL=https://YOUR_DOMAIN:8000`.
+Sample success line:
+
+```text
+OK: token + create + read succeeded for user muqtaren_smoke_<timestamp>
+```
+
+Created smoke user includes a Reality share link on `marzban.muqtaren.com:8443` with `sni=ea.com`.
+
+## Notes
+
+- Panel listens inside Docker with TLS on container `:8000`, published as `127.0.0.1:18000`; Nginx terminates public HTTPS and proxies to that upstream.
+- VLESS tunnel publishes `0.0.0.0:8443→8443` (not 443) to avoid colliding with aaPanel site vhosts.
+- After compose recreates, confirm Core still has the VLESS inbound (Create User should show VLESS selectable).
