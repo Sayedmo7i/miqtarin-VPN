@@ -107,7 +107,9 @@ export function resolveHostRouteAction(
       pathname === "/admin" ||
       pathname.startsWith("/admin/") ||
       pathname === "/api/admin-session" ||
-      pathname.startsWith("/api/admin-session/")
+      pathname.startsWith("/api/admin-session/") ||
+      pathname === "/api/admin-proxy" ||
+      pathname.startsWith("/api/admin-proxy/")
     ) {
       return { type: "block", status: 404 };
     }
@@ -119,6 +121,8 @@ export function resolveHostRouteAction(
   if (
     pathname === "/api/admin-session" ||
     pathname.startsWith("/api/admin-session/") ||
+    pathname === "/api/admin-proxy" ||
+    pathname.startsWith("/api/admin-proxy/") ||
     pathname === "/api/health"
   ) {
     return { type: "next" };

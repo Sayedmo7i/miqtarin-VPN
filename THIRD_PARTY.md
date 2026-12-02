@@ -59,3 +59,21 @@
 - **Source:** [guanmo-ai/ui-moments](https://github.com/guanmo-ai/ui-moments).
 - **License:** [MIT License](https://opensource.org/license/mit).
 - **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS and `prefers-reduced-motion` support.
+
+## node-qrcode (`qrcode`)
+
+- **Use:** Local SVG/DataURL QR code generation for Android APK download handoff and Export Profile provisioning in `apps/web`.
+- **Source:** [soldair/node-qrcode](https://github.com/soldair/node-qrcode).
+- **License:** [MIT License](https://opensource.org/license/mit).
+
+## TanStack Table (`@tanstack/react-table`)
+
+- **Use:** Headless sorting, filtering, and pagination data grid primitives for `admin.vpn.muqtaren.com` in `apps/web`.
+- **Source:** [TanStack/table](https://github.com/TanStack/table).
+- **License:** [MIT License](https://opensource.org/license/mit).
+
+## Playwright (`@playwright/test`)
+
+- **Use:** Automated Chromium browser E2E, RTL layout, and Light/Dark visual regression verification in `apps/web` (devDependency only).
+- **Source:** [microsoft/playwright](https://github.com/microsoft/playwright).
+- **License:** [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).

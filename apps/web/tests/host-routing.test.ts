@@ -49,6 +49,8 @@ describe("Host-Based Origin Isolation", () => {
       "/admin/recharges",
       "/api/admin-session",
       "/api/admin-session/login",
+      "/api/admin-proxy",
+      "/api/admin-proxy/dashboard",
     ]) {
       const req = new NextRequest(`https://vpn.muqtaren.com${path}`, {
         headers: { host: "vpn.muqtaren.com" },
@@ -91,6 +93,12 @@ describe("Host-Based Origin Isolation", () => {
       { headers: { host: "admin.vpn.muqtaren.com" } },
     );
     expect(middleware(adminApiReq).status).toBe(200);
+
+    const adminProxyReq = new NextRequest(
+      "https://admin.vpn.muqtaren.com/api/admin-proxy/dashboard",
+      { headers: { host: "admin.vpn.muqtaren.com" } },
+    );
+    expect(middleware(adminProxyReq).status).toBe(200);
 
     for (const blockedPath of [
       "/portal",
