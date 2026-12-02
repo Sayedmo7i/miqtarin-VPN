@@ -55,7 +55,7 @@
 
 ## UI Moments (Pattern Adaptations)
 
-- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`, and for the download ring and copy button in `apps/web/components/download/*`.
+- **Use:** Accessible micro-interaction patterns adapted for `InkSwitch` and `LeafTabs` in `apps/web/components/motion/*`, the download ring and copy button in `apps/web/components/download/*`, and the `/packages` `OdometerStepper` and `PlanPicker` in `apps/web/components/packages/*`.
 - **Source:** [guanmo-ai/ui-moments](https://github.com/guanmo-ai/ui-moments).
 - **License:** [MIT License](https://opensource.org/license/mit).
 - **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS and `prefers-reduced-motion` support.
@@ -73,6 +73,27 @@
 - **Source:** [uiverse.io](https://uiverse.io/).
 - **License:** MIT for the CSS patterns published there.
 - **Notes:** Recolored with `--mq-*`. No imported stylesheet and no runtime CDN.
+
+## Tailark (pricing structure)
+
+- **Use:** Pricing grid and comparison table structure on `/packages` (`apps/web/components/packages/*`).
+- **Source:** [tailark.com](https://tailark.com/).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Structure only. Re-themed to `--mq-*`, RTL logical properties, no runtime CDN.
+
+## Aceternity UI Moving Border (free pattern)
+
+- **Use:** Featured package card edge on `/packages` (`apps/web/components/packages/moving-border.tsx`).
+- **Source:** [ui.aceternity.com Moving Border](https://ui.aceternity.com/components/moving-border).
+- **License:** Free component, local adaptation. No paid Pro component is shipped.
+- **Notes:** One card. The ring uses `transform`. `prefers-reduced-motion` replaces it with a static emerald border. Colors are `--mq-emerald` and `--mq-gold`.
+
+## Magic UI NumberTicker
+
+- **Use:** EGP and GB transitions on `/packages` when the recommended package changes (`apps/web/components/packages/number-ticker.tsx`).
+- **Source:** [magicui.design Number Ticker](https://magicui.design/docs/components/number-ticker).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Local adaptation. `prefers-reduced-motion` snaps to the value. No runtime CDN.
 
 ## node-qrcode (`qrcode`)
 

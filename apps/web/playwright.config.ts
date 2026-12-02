@@ -1,25 +1,20 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
-const catalogPort = Number(process.env.PLAYWRIGHT_CATALOG_PORT ?? 3198);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
+const apiPort = Number(process.env.PLAYWRIGHT_API_PORT ?? 4010);
+const apiOrigin = `http://127.0.0.1:${apiPort}`;
 
-function webServerEnv(): Record<string, string> {
+function copyEnv(extra: Record<string, string>): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value === "string") env[key] = value;
   }
-  env.NODE_ENV = "development";
-  env.PLAYWRIGHT_PORT = String(port);
-  env.PLAYWRIGHT_CATALOG_PORT = String(catalogPort);
-  env.API_BASE_URL = `http://127.0.0.1:${catalogPort}`;
-  env.DOWNLOAD_CATALOG_FIXTURE = "1";
-  return env;
+  return { ...env, ...extra };
 }
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -38,11 +33,24 @@ export default defineConfig({
   ],
   webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
     ? undefined
-    : {
-        command: `npm run dev -- --port ${port}`,
-        url: `${baseURL}/api/health`,
-        env: webServerEnv(),
-        reuseExistingServer: false,
-        timeout: 120_000,
-      },
+    : [
+        {
+          command: "node tests/e2e/mock-public-api.mjs",
+          url: `${apiOrigin}/health`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30_000,
+          env: copyEnv({ MOCK_API_PORT: String(apiPort) }),
+        },
+        {
+          command: `npm run dev -- --port ${port}`,
+          url: `${baseURL}/api/health`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          env: copyEnv({
+            API_BASE_URL: apiOrigin,
+            NODE_ENV: "development",
+            DOWNLOAD_CATALOG_FIXTURE: "1",
+          }),
+        },
+      ],
 });
