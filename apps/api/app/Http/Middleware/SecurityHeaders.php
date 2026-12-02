@@ -17,18 +17,7 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        $isAdmin = $request->is('admin') || $request->is('admin/*');
-        $isPublicPortal = $request->is('/');
-
-        if ($isAdmin || $isPublicPortal) {
-            $response->headers->set(
-                'Content-Security-Policy',
-                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
-            );
-            $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
-        }
-
-        if ($isAdmin) {
+        if ($request->is('api/admin') || $request->is('api/admin/*')) {
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
             $response->headers->set('Pragma', 'no-cache');
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
