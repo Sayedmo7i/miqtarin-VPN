@@ -91,6 +91,7 @@
 10. **[React Bits](https://reactbits.dev/)** (MIT): حركات نصية/دخول خفيفة تُستخدم باعتدال في صفحة الهبوط.
 11. **[Uiverse](https://uiverse.io/)** (MIT — CSS-only): مؤشرات تحميل ومفاتيح CSS خالصة يمكن استخدامها بدون JS إضافي.
 12. **[coss.com/ui](https://coss.com/ui)** (MIT — `github.com/cosscom/ui`, مبنية على Base UI + Tailwind): مصدر نظيف لمكونات نماذج الدفع/التسعير والـ Empty States في `/portal` و `admin.vpn.muqtaren.com`، تُنسخ مكوناتها وتُعاد ثيمتها لـ `--mq-*`.
+13. **[UI Moments](https://guanmo-ai.github.io/ui-moments/)** (MIT — `github.com/guanmo-ai/ui-moments`): معرض تفاعلي مجاني لحركات دقيقة عالية الاستجابة (`Ink Switch` · `Leaf Tabs` · `Odometer Stepper` · `Plan Picker` · `Download Ring` · `Copy Button` · `Tide Progress` · `Hold to Confirm` · `Step Track` · `Breath Orb`) بدعم مدمج للوحة المفاتيح والثيم الداكن وتقليل الحركة (`prefers-reduced-motion`).
 
 ### ج) مراجع تصميمية وبحثية فقط (Lookup / Design Reference — لا تُشحن كحزم runtime)
 13. **[Tabler Icons](https://tabler.io/icons)** (MIT): للبحث عن أفكار أشكال الأيقونات ثم إعادة رسمها/مطابقتها بمواصفات Lucide.
