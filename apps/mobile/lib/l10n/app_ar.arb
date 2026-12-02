@@ -151,5 +151,39 @@
   "connectStatusDisconnected": "غير متصل",
   "connectStatusConnecting": "جارٍ الاتصال…",
   "connectStatusDisconnecting": "جارٍ قطع الاتصال…",
-  "connectUnsupportedPlatform": "الاتصال داخل التطبيق متاح على أندرويد وويندوز فقط"
+  "connectUnsupportedPlatform": "الاتصال داخل التطبيق متاح على أندرويد وويندوز فقط",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين",
+  "passwordMinLength": "كلمة المرور يجب أن تكون 8 أحرف على الأقل",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "themeToggleLabel": "تبديل المظهر",
+  "welcomeBackSubtitle": "سجّل دخولك للاتصال أو متابعة رصيدك واشتراكك",
+  "createAccountSubtitle": "أنشئ حسابًا جديدًا لإدارة رصيدك وباقات الاتصال",
+  "activeSubscriptionLabel": "الاشتراك النشط",
+  "noActiveSubscriptionTitle": "لا يوجد اشتراك نشط حاليًا",
+  "noActiveSubscriptionCta": "اختر باقة من المتجر",
+  "trafficQuotaUsage": "{used} من {total} جيجا",
+  "@trafficQuotaUsage": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficExhaustedLabel": "تم استهلاك الحصة",
+  "quickAmountsLabel": "مبالغ سريعة",
+  "amountChipEgp": "{amount} ج.م",
+  "@amountChipEgp": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "gatewayVodafoneHint": "حوّل المبلغ من محفظتك ثم أدخل رقم المحفظة المُرسِل والمبلغ",
+  "gatewayInstapayHint": "حوّل عبر إنستاباي ثم أدخل رقم الهاتف المرتبط والمبلغ",
+  "connectSecureBanner": "اتصال sing-box مشفّر ومربوط باشتراكك النشط"
 }

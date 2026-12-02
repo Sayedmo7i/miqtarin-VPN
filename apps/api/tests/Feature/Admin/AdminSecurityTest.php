@@ -71,15 +71,29 @@ class AdminSecurityTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_pages_send_strict_security_and_no_store_headers(): void
+    public function test_admin_and_portal_pages_send_strict_security_and_no_store_headers(): void
     {
         $admin = User::factory()->admin()->create();
+
+        $portalResponse = $this->get('/');
+        $portalResponse->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+
+        $portalCsp = (string) $portalResponse->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("script-src 'self'", $portalCsp);
+        $this->assertStringContainsString("style-src 'self'", $portalCsp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $portalCsp);
+        $this->assertStringNotContainsString("'unsafe-inline'", $portalCsp);
 
         $loginResponse = $this->get('/admin/login');
         $loginResponse->assertOk()
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $csp = (string) $loginResponse->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("script-src 'self'", $csp);
@@ -90,19 +104,21 @@ class AdminSecurityTest extends TestCase
         $dashResponse = $this->actingAs($admin)->get('/admin');
         $dashResponse->assertOk()
             ->assertHeader('X-Frame-Options', 'DENY')
-            ->assertHeader('X-Content-Type-Options', 'nosniff');
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $cacheControl = (string) $dashResponse->headers->get('Cache-Control');
         $this->assertStringContainsString('no-store', $cacheControl);
         $this->assertStringContainsString('private', $cacheControl);
     }
 
-    public function test_admin_pages_contain_no_inline_scripts_styles_or_event_handlers(): void
+    public function test_admin_and_portal_pages_contain_no_inline_scripts_styles_or_event_handlers(): void
     {
         $admin = User::factory()->admin()->create();
         $package = Package::factory()->create();
 
         $pages = [
+            $this->get('/'),
             $this->get('/admin/login'),
         ];
 

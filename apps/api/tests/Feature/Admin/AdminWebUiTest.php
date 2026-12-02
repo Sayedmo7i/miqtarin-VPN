@@ -11,12 +11,24 @@ use Tests\TestCase;
 
 class AdminWebUiTest extends TestCase
 {
+    public function test_public_portal_renders_muqtaren_surface_and_smooth_cursor(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('مُقْتَرِن', false)
+            ->assertSee('/admin', false)
+            ->assertSee('/css/smooth-cursor.css', false)
+            ->assertSee('/js/smooth-cursor.js', false);
+    }
+
     public function test_admin_login_page_is_public(): void
     {
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('دخول لوحة الإدارة', false)
-            ->assertSee('مُقْتَرِن', false);
+            ->assertSee('مُقْتَرِن', false)
+            ->assertSee('/css/smooth-cursor.css', false)
+            ->assertSee('/js/smooth-cursor.js', false);
     }
 
     public function test_guest_is_redirected_from_admin_dashboard_to_login(): void

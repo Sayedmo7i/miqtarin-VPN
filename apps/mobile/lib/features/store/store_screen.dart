@@ -83,7 +83,9 @@ class StoreScreenState extends State<StoreScreen> {
       final message = entitlement.isQueued
           ? l10n.purchaseQueued(entitlement.queuePosition ?? 0)
           : l10n.purchaseActive;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -128,16 +130,21 @@ class StoreScreenState extends State<StoreScreen> {
     }
 
     if (_packages.isEmpty) {
-      return Center(child: Text(l10n.storeEmpty));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.storeEmpty, textAlign: TextAlign.center),
+        ),
+      );
     }
 
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         itemCount: _packages.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        separatorBuilder: (context, index) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final pkg = _packages[index];
           final busy = _purchasingId == pkg.id;
@@ -147,60 +154,126 @@ class StoreScreenState extends State<StoreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    pkg.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          pkg.name,
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
                         ),
+                      ),
+                      if (pkg.profileSecurity != null &&
+                          pkg.profileSecurity!.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MqColors.emerald.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: MqColors.emerald.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            pkg.profileSecurity!.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: MqColors.accentInk(isDark),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   if (pkg.description != null && pkg.description!.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
                       pkg.description!,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: isDark ? MqColors.steel : MqColors.textMuted,
+                            color: MqColors.mutedInk(isDark),
                           ),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 8,
-                    children: [
-                      _ChipStat(
-                        icon: Icons.calendar_month,
-                        label: l10n.packageDays(pkg.durationDays),
-                      ),
-                      _ChipStat(
-                        icon: Icons.data_usage,
-                        label: l10n.packageTraffic(pkg.trafficQuotaGb),
-                      ),
-                      _ChipStat(
-                        icon: Icons.devices,
-                        label: l10n.packageDevices(pkg.concurrentConnectionLimit),
-                      ),
-                    ],
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? MqColors.elevated
+                          : MqColors.pine.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: MqColors.cardBorder(isDark)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _StatItem(
+                            icon: Icons.data_usage,
+                            label: l10n.packageTraffic(pkg.trafficQuotaGb),
+                            isDark: isDark,
+                          ),
+                        ),
+                        Expanded(
+                          child: _StatItem(
+                            icon: Icons.calendar_month,
+                            label: l10n.packageDays(pkg.durationDays),
+                            isDark: isDark,
+                          ),
+                        ),
+                        Expanded(
+                          child: _StatItem(
+                            icon: Icons.devices,
+                            label: l10n.packageDevices(
+                              pkg.concurrentConnectionLimit,
+                            ),
+                            isDark: isDark,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Text(
-                        _priceLabel(pkg.priceEgp),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: MqColors.pine,
-                              fontWeight: FontWeight.w800,
-                            ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _priceLabel(pkg.priceEgp),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  color: MqColors.accentInk(isDark),
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                        ],
                       ),
                       const Spacer(),
-                      FilledButton(
-                        onPressed: busy ? null : () => _purchase(pkg),
-                        child: busy
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(l10n.purchaseAction),
+                      SizedBox(
+                        width: 140,
+                        child: FilledButton(
+                          onPressed: busy ? null : () => _purchase(pkg),
+                          child: busy
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(l10n.purchaseAction),
+                        ),
                       ),
                     ],
                   ),
@@ -214,20 +287,34 @@ class StoreScreenState extends State<StoreScreen> {
   }
 }
 
-class _ChipStat extends StatelessWidget {
-  const _ChipStat({required this.icon, required this.label});
+class _StatItem extends StatelessWidget {
+  const _StatItem({
+    required this.icon,
+    required this.label,
+    required this.isDark,
+  });
 
   final IconData icon;
   final String label;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16),
-        const SizedBox(width: 4),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Icon(icon, size: 15, color: MqColors.accentInk(isDark)),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ),
       ],
     );
   }

@@ -567,6 +567,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاتصال داخل التطبيق متاح على أندرويد وويندوز فقط'**
   String get connectUnsupportedPlatform;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا المرور غير متطابقتين'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور يجب أن تكون 8 أحرف على الأقل'**
+  String get passwordMinLength;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @themeToggleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل المظهر'**
+  String get themeToggleLabel;
+
+  /// No description provided for @welcomeBackSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك للاتصال أو متابعة رصيدك واشتراكك'**
+  String get welcomeBackSubtitle;
+
+  /// No description provided for @createAccountSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حسابًا جديدًا لإدارة رصيدك وباقات الاتصال'**
+  String get createAccountSubtitle;
+
+  /// No description provided for @activeSubscriptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك النشط'**
+  String get activeSubscriptionLabel;
+
+  /// No description provided for @noActiveSubscriptionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اشتراك نشط حاليًا'**
+  String get noActiveSubscriptionTitle;
+
+  /// No description provided for @noActiveSubscriptionCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر باقة من المتجر'**
+  String get noActiveSubscriptionCta;
+
+  /// No description provided for @trafficQuotaUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'{used} من {total} جيجا'**
+  String trafficQuotaUsage(String used, int total);
+
+  /// No description provided for @trafficExhaustedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استهلاك الحصة'**
+  String get trafficExhaustedLabel;
+
+  /// No description provided for @quickAmountsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ سريعة'**
+  String get quickAmountsLabel;
+
+  /// No description provided for @amountChipEgp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ج.م'**
+  String amountChipEgp(int amount);
+
+  /// No description provided for @gatewayVodafoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل المبلغ من محفظتك ثم أدخل رقم المحفظة المُرسِل والمبلغ'**
+  String get gatewayVodafoneHint;
+
+  /// No description provided for @gatewayInstapayHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل عبر إنستاباي ثم أدخل رقم الهاتف المرتبط والمبلغ'**
+  String get gatewayInstapayHint;
+
+  /// No description provided for @connectSecureBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال sing-box مشفّر ومربوط باشتراكك النشط'**
+  String get connectSecureBanner;
 }
 
 class _AppLocalizationsDelegate

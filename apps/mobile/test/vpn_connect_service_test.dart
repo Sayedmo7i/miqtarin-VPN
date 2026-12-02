@@ -25,7 +25,7 @@ class _FakePathProvider extends PathProviderPlatform {
 
 class _MemoryTokenStorage extends TokenStorage {
   _MemoryTokenStorage(this._token);
-  String _token;
+  final String _token;
   @override
   Future<String?> readToken() async => _token;
 }

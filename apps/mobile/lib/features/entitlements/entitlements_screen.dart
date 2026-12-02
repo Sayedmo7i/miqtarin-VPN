@@ -58,6 +58,7 @@ class EntitlementsScreenState extends State<EntitlementsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (_loading && _items.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -86,16 +87,17 @@ class EntitlementsScreenState extends State<EntitlementsScreen> {
       onRefresh: refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         children: [
           _SectionHeader(
             title: l10n.entitlementsActiveTitle,
-            color: MqColors.emerald,
+            icon: Icons.bolt,
+            color: MqColors.accentInk(isDark),
             count: active.length,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (active.isEmpty)
-            _EmptySection(message: l10n.entitlementsActiveEmpty)
+            _EmptySection(message: l10n.entitlementsActiveEmpty, isDark: isDark)
           else
             ...active.map(
               (e) => _EntitlementCard(
@@ -107,12 +109,13 @@ class EntitlementsScreenState extends State<EntitlementsScreen> {
           const SizedBox(height: 24),
           _SectionHeader(
             title: l10n.entitlementsQueuedTitle,
-            color: MqColors.gold,
+            icon: Icons.schedule,
+            color: MqColors.queueInk(isDark),
             count: queued.length,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (queued.isEmpty)
-            _EmptySection(message: l10n.entitlementsQueuedEmpty)
+            _EmptySection(message: l10n.entitlementsQueuedEmpty, isDark: isDark)
           else
             ...queued.map(
               (e) => _EntitlementCard(
@@ -130,11 +133,13 @@ class EntitlementsScreenState extends State<EntitlementsScreen> {
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
     required this.title,
+    required this.icon,
     required this.color,
     required this.count,
   });
 
   final String title;
+  final IconData icon;
   final Color color;
   final int count;
 
@@ -142,15 +147,8 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 4,
-          height: 24,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        const SizedBox(width: 10),
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: 8),
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -158,9 +156,12 @@ class _SectionHeader extends StatelessWidget {
               ),
         ),
         const SizedBox(width: 8),
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: color.withValues(alpha: 0.2),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(999),
+          ),
           child: Text(
             '$count',
             style: TextStyle(
@@ -176,9 +177,10 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _EmptySection extends StatelessWidget {
-  const _EmptySection({required this.message});
+  const _EmptySection({required this.message, required this.isDark});
 
   final String message;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +190,9 @@ class _EmptySection extends StatelessWidget {
         child: Text(
           message,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: MqColors.mutedInk(isDark),
+              ),
         ),
       ),
     );
@@ -235,7 +239,12 @@ class _EntitlementCard extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.exportProfileCopied)),
       );
-      await Share.share(exportProfile, subject: l10n.exportProfileAction);
+      await SharePlus.instance.share(
+        ShareParams(
+          text: exportProfile,
+          subject: l10n.exportProfileAction,
+        ),
+      );
     } on ApiException catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -253,6 +262,10 @@ class _EntitlementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final name = entitlement.packageName ?? '#${entitlement.packageId}';
+    final quota =
+        entitlement.trafficQuotaGb > 0 ? entitlement.trafficQuotaGb : 1;
+    final progress = (entitlement.trafficUsedGb / quota).clamp(0.0, 1.0);
+    final usedLabel = entitlement.trafficUsedGb.toStringAsFixed(1);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -268,42 +281,84 @@ class _EntitlementCard extends StatelessWidget {
                     child: Text(
                       name,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                     ),
                   ),
-                  _StatusBadge(entitlement: entitlement, l10n: l10n),
+                  _StatusBadge(
+                    entitlement: entitlement,
+                    l10n: l10n,
+                    isDark: isDark,
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.entitlementDuration(entitlement.durationDays),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isDark ? MqColors.steel : MqColors.textMuted,
+                      color: MqColors.mutedInk(isDark),
                     ),
               ),
-              if (entitlement.isActive && entitlement.endsAt != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.entitlementEndsAt(entitlement.endsAt!),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-              if (entitlement.isQueued && entitlement.queuePosition != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l10n.entitlementQueuePosition(entitlement.queuePosition!),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: MqColors.gold,
-                      ),
-                ),
-              ],
               if (entitlement.isActive) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 7,
+                    backgroundColor: MqColors.cardBorder(isDark),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      entitlement.trafficExhausted
+                          ? Theme.of(context).colorScheme.error
+                          : MqColors.emerald,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(
+                      l10n.trafficQuotaUsage(
+                        usedLabel,
+                        entitlement.trafficQuotaGb,
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: MqColors.mutedInk(isDark),
+                          ),
+                    ),
+                    const Spacer(),
+                    if (entitlement.trafficExhausted)
+                      Text(
+                        l10n.trafficExhaustedLabel,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      )
+                    else if (entitlement.endsAt != null)
+                      Text(
+                        l10n.entitlementEndsAt(entitlement.endsAt!),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: MqColors.mutedInk(isDark),
+                            ),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () => _exportProfile(context),
                   icon: const Icon(Icons.ios_share_outlined, size: 20),
                   label: Text(l10n.exportProfileAction),
+                ),
+              ],
+              if (entitlement.isQueued && entitlement.queuePosition != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.entitlementQueuePosition(entitlement.queuePosition!),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: MqColors.queueInk(isDark),
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ],
             ],
@@ -315,24 +370,30 @@ class _EntitlementCard extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.entitlement, required this.l10n});
+  const _StatusBadge({
+    required this.entitlement,
+    required this.l10n,
+    required this.isDark,
+  });
 
   final Entitlement entitlement;
   final AppLocalizations l10n;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     final isActive = entitlement.isActive;
-    final bg = isActive ? MqColors.emerald : MqColors.gold;
-    final fg = isActive ? MqColors.obsidian : MqColors.text;
+    final tint = isActive ? MqColors.emerald : MqColors.gold;
+    final fg =
+        isActive ? MqColors.accentInk(isDark) : MqColors.queueInk(isDark);
     final label = isActive ? l10n.statusActive : l10n.statusQueued;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: bg.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: bg),
+        color: tint.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tint.withValues(alpha: 0.5)),
       ),
       child: Text(
         label,

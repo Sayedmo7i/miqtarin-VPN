@@ -10,6 +10,7 @@ import 'core/api/customer_api.dart';
 import 'core/auth/auth_service.dart';
 import 'core/auth/token_storage.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/vpn/vpn_connect_service.dart';
 import 'router/app_router.dart';
 
@@ -22,21 +23,44 @@ Future<void> main() async {
   final authService = AuthService(tokenStorage: tokenStorage);
   final customerApi = CustomerApi(tokenStorage: tokenStorage);
   final connectService = VpnConnectService(customerApi: customerApi);
+  final themeController = ThemeController();
   final appRouter = AppRouter(
     authService: authService,
     customerApi: customerApi,
     connectService: connectService,
+    themeController: themeController,
   );
-  runApp(MuqtarenVpnApp(routerConfig: appRouter.router));
+  runApp(
+    MuqtarenVpnApp(
+      routerConfig: appRouter.router,
+      themeController: themeController,
+    ),
+  );
 }
 
 class MuqtarenVpnApp extends StatelessWidget {
-  const MuqtarenVpnApp({super.key, required this.routerConfig});
+  const MuqtarenVpnApp({
+    super.key,
+    required this.routerConfig,
+    this.themeController,
+  });
 
   final RouterConfig<Object> routerConfig;
+  final ThemeController? themeController;
 
   @override
   Widget build(BuildContext context) {
+    final controller = themeController;
+    if (controller == null) {
+      return _buildApp(ThemeMode.system);
+    }
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: controller,
+      builder: (context, mode, _) => _buildApp(mode),
+    );
+  }
+
+  Widget _buildApp(ThemeMode mode) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
@@ -50,7 +74,7 @@ class MuqtarenVpnApp extends StatelessWidget {
       ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: mode,
       routerConfig: routerConfig,
     );
   }

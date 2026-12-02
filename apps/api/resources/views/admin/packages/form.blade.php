@@ -13,7 +13,6 @@
 
 @section('content')
     <form
-        class="panel"
         method="post"
         action="{{ $mode === 'create' ? route('admin.packages.store') : route('admin.packages.update', $package) }}"
     >
@@ -22,41 +21,59 @@
             @method('PUT')
         @endif
 
-        <h2 class="section-heading">بيانات الباقة</h2>
-        <div class="field-grid">
-            <div class="field">
-                <label for="name">الاسم</label>
-                <input id="name" type="text" name="name" value="{{ old('name', $package->name) }}" required maxlength="255">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">بيانات الباقة</h2>
+                    <p class="panel-caption">التسعير، الحصة الشهرية، المدة، وحالة الظهور في المتجر</p>
+                </div>
+                @if ($mode === 'edit')
+                    <span class="badge badge-neutral num">#{{ $package->id }}</span>
+                @endif
             </div>
-            <div class="field">
-                <label for="price_egp">السعر (ج.م)</label>
-                <input id="price_egp" type="number" name="price_egp" value="{{ old('price_egp', $package->price_egp) }}" required min="0">
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="name">الاسم</label>
+                    <input id="name" type="text" name="name" value="{{ old('name', $package->name) }}" required maxlength="255">
+                </div>
+                <div class="field">
+                    <label for="price_egp">السعر (ج.م)</label>
+                    <input id="price_egp" type="number" name="price_egp" value="{{ old('price_egp', $package->price_egp) }}" required min="0">
+                </div>
+                <div class="field">
+                    <label for="traffic_quota_gb">حصة الترافيك (غ)</label>
+                    <input id="traffic_quota_gb" type="number" name="traffic_quota_gb" value="{{ old('traffic_quota_gb', $package->traffic_quota_gb) }}" required min="1">
+                </div>
+                <div class="field">
+                    <label for="duration_days">المدة (أيام)</label>
+                    <input id="duration_days" type="number" name="duration_days" value="{{ old('duration_days', $package->duration_days) }}" required min="1">
+                </div>
+                <div class="field">
+                    <label for="concurrent_connection_limit">حد الاتصالات المتزامنة</label>
+                    <input id="concurrent_connection_limit" type="number" name="concurrent_connection_limit" value="{{ old('concurrent_connection_limit', $package->concurrent_connection_limit) }}" required min="1" max="100">
+                </div>
+                <div class="field checkbox-row">
+                    <input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $package->is_active))>
+                    <label for="is_active">باقة نشطة في الكتالوج</label>
+                </div>
             </div>
+
             <div class="field">
-                <label for="traffic_quota_gb">حصة الترافيك (غ)</label>
-                <input id="traffic_quota_gb" type="number" name="traffic_quota_gb" value="{{ old('traffic_quota_gb', $package->traffic_quota_gb) }}" required min="1">
-            </div>
-            <div class="field">
-                <label for="duration_days">المدة (أيام)</label>
-                <input id="duration_days" type="number" name="duration_days" value="{{ old('duration_days', $package->duration_days) }}" required min="1">
-            </div>
-            <div class="field">
-                <label for="concurrent_connection_limit">حد الاتصالات المتزامنة</label>
-                <input id="concurrent_connection_limit" type="number" name="concurrent_connection_limit" value="{{ old('concurrent_connection_limit', $package->concurrent_connection_limit) }}" required min="1" max="100">
-            </div>
-            <div class="field checkbox-row">
-                <input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $package->is_active))>
-                <label for="is_active">باقة نشطة في الكتالوج</label>
+                <label for="description">الوصف</label>
+                <textarea id="description" name="description" maxlength="2000">{{ old('description', $package->description) }}</textarea>
             </div>
         </div>
 
-        <div class="field">
-            <label for="description">الوصف</label>
-            <textarea id="description" name="description" maxlength="2000">{{ old('description', $package->description) }}</textarea>
-        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">ملف الاتصال (connection profile)</h2>
+                    <p class="panel-caption">إعدادات التصدير المستخدمة عند توليد رابط VLESS للعميل</p>
+                </div>
+                <span class="badge badge-success mono">sing-box / VLESS</span>
+            </div>
 
-        <div class="section-divider">
-            <h2 class="section-heading">ملف الاتصال (connection profile)</h2>
             <div class="field-grid">
                 <div class="field">
                     <label for="profile_type">النوع</label>
@@ -106,14 +123,14 @@
                     <label for="profile_allow_insecure">allow insecure</label>
                 </div>
             </div>
-        </div>
 
-        <div class="toolbar-actions">
-            <button type="submit" class="btn btn-primary">
-                <x-admin.icon name="check" size="18" />
-                <span>{{ $mode === 'create' ? 'إنشاء الباقة' : 'حفظ التعديلات' }}</span>
-            </button>
-            <a class="btn btn-secondary" href="{{ route('admin.packages.index') }}">إلغاء</a>
+            <div class="section-divider toolbar-actions">
+                <button type="submit" class="btn btn-primary">
+                    <x-admin.icon name="check" size="18" />
+                    <span>{{ $mode === 'create' ? 'إنشاء الباقة' : 'حفظ التعديلات' }}</span>
+                </button>
+                <a class="btn btn-secondary" href="{{ route('admin.packages.index') }}">إلغاء</a>
+            </div>
         </div>
     </form>
 @endsection

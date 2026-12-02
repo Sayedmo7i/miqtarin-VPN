@@ -7,6 +7,7 @@
     <title>@yield('title', 'لوحة الإدارة') — مُقْتَرِن VPN</title>
     <link rel="icon" href="/assets/brand/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/smooth-cursor.css') }}">
     <script src="{{ asset('js/admin-theme.js') }}"></script>
 </head>
 <body>
@@ -49,7 +50,9 @@
     <aside id="admin-sidebar" class="admin-nav">
         <div class="admin-brand-row">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('assets/brand/icon-white.svg') }}" alt="" width="38" height="38">
+                <span class="admin-brand-mark">
+                    <img src="{{ asset('assets/brand/icon-white.svg') }}" alt="" width="26" height="26">
+                </span>
                 <span class="admin-brand-text">
                     <strong>مُقْتَرِن</strong>
                     <span>VPN — إدارة التشغيل</span>
@@ -60,23 +63,31 @@
             </button>
         </div>
 
-        <nav aria-label="قائمة الإدارة">
-            @foreach ($nav as $item)
-                <a
-                    href="{{ route($item['route']) }}"
-                    class="nav-link {{ request()->routeIs($item['match']) ? 'is-active' : '' }}"
-                >
-                    <x-admin.icon :name="$item['icon']" size="18" />
-                    <span>{{ $item['label'] }}</span>
-                </a>
-            @endforeach
-        </nav>
+        <div>
+            <div class="nav-section-label">وحدات الإدارة</div>
+            <nav aria-label="قائمة الإدارة">
+                @foreach ($nav as $item)
+                    <a
+                        href="{{ route($item['route']) }}"
+                        class="nav-link {{ request()->routeIs($item['match']) ? 'is-active' : '' }}"
+                    >
+                        <x-admin.icon :name="$item['icon']" size="18" />
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        </div>
 
         <div class="admin-nav-footer">
             <div class="nav-operator">
                 <span class="nav-operator-name">{{ auth()->user()?->username }}</span>
                 <span class="nav-operator-role">مشرف</span>
             </div>
+
+            <a href="{{ url('/') }}" class="btn nav-footer-btn">
+                <x-admin.icon name="external-link" size="18" />
+                <span>بوابة الخدمة</span>
+            </a>
 
             <button type="button" class="btn nav-footer-btn" data-theme-toggle aria-label="تبديل الوضع الداكن">
                 <x-admin.icon name="moon" size="18" />
@@ -94,6 +105,24 @@
     </aside>
 
     <div class="admin-content-wrap">
+        <div class="admin-topbar">
+            <div class="topbar-breadcrumb">
+                <a href="{{ route('admin.dashboard') }}">مُقْتَرِن</a>
+                <span aria-hidden="true">/</span>
+                <strong>@yield('heading', 'لوحة الإدارة')</strong>
+            </div>
+            <div class="topbar-actions">
+                <span class="env-pill">
+                    <span class="env-dot" aria-hidden="true"></span>
+                    <span>App Host · القاهرة</span>
+                </span>
+                <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="تبديل المظهر">
+                    <x-admin.icon name="sun" size="16" />
+                    <span data-theme-label>الوضع الداكن</span>
+                </button>
+            </div>
+        </div>
+
         <main class="admin-main">
             <header class="admin-header">
                 <div class="admin-header-copy">
@@ -146,6 +175,9 @@
     </div>
 </dialog>
 
+<div id="mq-toast" class="mq-toast" role="status" aria-live="polite" hidden></div>
+
 <script src="{{ asset('js/admin.js') }}" defer></script>
+<script src="{{ asset('js/smooth-cursor.js') }}" defer></script>
 </body>
 </html>

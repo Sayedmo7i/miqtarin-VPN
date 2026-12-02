@@ -14,4 +14,10 @@ abstract final class MqColors {
   static const Color steel = Color(0xFF8FA89E);
   static const Color muted = Color(0xFF5D796F);
   static const Color textMuted = Color(0xFF4B5563);
+
+  static Color mutedInk(bool isDark) => isDark ? steel : textMuted;
+  static Color accentInk(bool isDark) => isDark ? emerald : pine;
+  static Color queueInk(bool isDark) => isDark ? gold : text;
+  static Color cardBorder(bool isDark) =>
+      isDark ? canvas.withValues(alpha: 0.12) : text.withValues(alpha: 0.10);
 }

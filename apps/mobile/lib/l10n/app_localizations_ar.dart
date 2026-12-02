@@ -270,4 +270,64 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get connectUnsupportedPlatform =>
       'الاتصال داخل التطبيق متاح على أندرويد وويندوز فقط';
+
+  @override
+  String get passwordMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordMinLength => 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get themeToggleLabel => 'تبديل المظهر';
+
+  @override
+  String get welcomeBackSubtitle =>
+      'سجّل دخولك للاتصال أو متابعة رصيدك واشتراكك';
+
+  @override
+  String get createAccountSubtitle =>
+      'أنشئ حسابًا جديدًا لإدارة رصيدك وباقات الاتصال';
+
+  @override
+  String get activeSubscriptionLabel => 'الاشتراك النشط';
+
+  @override
+  String get noActiveSubscriptionTitle => 'لا يوجد اشتراك نشط حاليًا';
+
+  @override
+  String get noActiveSubscriptionCta => 'اختر باقة من المتجر';
+
+  @override
+  String trafficQuotaUsage(String used, int total) {
+    return '$used من $total جيجا';
+  }
+
+  @override
+  String get trafficExhaustedLabel => 'تم استهلاك الحصة';
+
+  @override
+  String get quickAmountsLabel => 'مبالغ سريعة';
+
+  @override
+  String amountChipEgp(int amount) {
+    return '$amount ج.م';
+  }
+
+  @override
+  String get gatewayVodafoneHint =>
+      'حوّل المبلغ من محفظتك ثم أدخل رقم المحفظة المُرسِل والمبلغ';
+
+  @override
+  String get gatewayInstapayHint =>
+      'حوّل عبر إنستاباي ثم أدخل رقم الهاتف المرتبط والمبلغ';
+
+  @override
+  String get connectSecureBanner =>
+      'اتصال sing-box مشفّر ومربوط باشتراكك النشط';
 }

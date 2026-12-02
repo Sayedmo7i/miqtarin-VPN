@@ -14,12 +14,11 @@ import 'vpn_profile_activator.dart';
 /// Connect / disconnect using the Active Entitlement profile (GET /api/export-profile).
 class VpnConnectService {
   VpnConnectService({
-    required CustomerApi customerApi,
+    required this.customerApi,
     VpnEngine? engine,
-  })  : _customerApi = customerApi,
-        _engine = engine ?? SingBoxVpnEngine();
+  }) : _engine = engine ?? SingBoxVpnEngine();
 
-  final CustomerApi _customerApi;
+  final CustomerApi customerApi;
   final VpnEngine _engine;
 
   VpnEngine get engine => _engine;
@@ -28,7 +27,7 @@ class VpnConnectService {
   Future<void> activateActiveEntitlementProfile() async {
     final String vlessUri;
     try {
-      vlessUri = await _customerApi.fetchExportProfile();
+      vlessUri = await customerApi.fetchExportProfile();
     } on ApiException catch (e) {
       if (e.statusCode == 404) {
         throw VpnConnectException(VpnErrorMessages.noActiveEntitlement);

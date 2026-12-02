@@ -8,13 +8,16 @@
     <form class="toolbar panel" method="get" action="{{ route('admin.accounts.index') }}">
         <div class="field field-inline">
             <label for="q">بحث في الحسابات</label>
-            <input
-                id="q"
-                type="search"
-                name="q"
-                value="{{ $search }}"
-                placeholder="اسم مستخدم، بريد إلكتروني، هاتف، أو Marzban"
-            >
+            <div class="search-input-wrap">
+                <span class="search-input-icon"><x-admin.icon name="search" size="16" /></span>
+                <input
+                    id="q"
+                    type="search"
+                    name="q"
+                    value="{{ $search }}"
+                    placeholder="اسم مستخدم، بريد إلكتروني، هاتف، أو Marzban"
+                >
+            </div>
         </div>
         <div class="toolbar-actions">
             <button type="submit" class="btn btn-primary">
@@ -28,6 +31,16 @@
     </form>
 
     <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title-group">
+                <h2 class="panel-title">دليل الحسابات</h2>
+                <p class="panel-caption">يظهر {{ $accounts->count() }} حساب في هذه الصفحة من أصل {{ $accounts->total() }}</p>
+            </div>
+            @if ($search !== '')
+                <span class="badge badge-neutral">نتائج: {{ $search }}</span>
+            @endif
+        </div>
+
         @if ($accounts->isEmpty())
             <div class="empty-state">
                 <x-admin.icon name="users" size="24" />
@@ -35,7 +48,7 @@
             </div>
         @else
             <div class="table-wrap">
-                <table>
+                <table class="responsive-table">
                     <thead>
                     <tr>
                         <th>المعرف</th>
@@ -51,21 +64,48 @@
                     @foreach ($accounts as $account)
                         @php $latest = $account->entitlements->first(); @endphp
                         <tr>
-                            <td class="num">#{{ $account->id }}</td>
-                            <td>
-                                <strong>{{ $account->username }}</strong>
-                                <div class="muted">{{ $account->phone ?? $account->email ?? '—' }}</div>
+                            <td class="num" data-label="المعرف">#{{ $account->id }}</td>
+                            <td data-label="المستخدم">
+                                <span class="mono-copy-group">
+                                    <strong>{{ $account->username }}</strong>
+                                    <button
+                                        type="button"
+                                        class="mq-copy-btn"
+                                        data-copy="{{ $account->username }}"
+                                        aria-label="نسخ اسم المستخدم"
+                                    >
+                                        <x-admin.icon name="copy" size="14" />
+                                    </button>
+                                </span>
+                                @php $contact = $account->phone ?? $account->email; @endphp
+                                <div class="muted">
+                                    @if ($contact)
+                                        <span class="mono-copy-group">
+                                            <span>{{ $contact }}</span>
+                                            <button
+                                                type="button"
+                                                class="mq-copy-btn"
+                                                data-copy="{{ $contact }}"
+                                                aria-label="نسخ بيانات التواصل"
+                                            >
+                                                <x-admin.icon name="copy" size="14" />
+                                            </button>
+                                        </span>
+                                    @else
+                                        —
+                                    @endif
+                                </div>
                             </td>
-                            <td>
+                            <td data-label="الدور">
                                 @if ($account->is_admin)
                                     <span class="badge badge-success">أدمن</span>
                                 @else
                                     <span class="badge badge-neutral">مستخدم</span>
                                 @endif
                             </td>
-                            <td class="num">{{ $account->wallet?->balance_egp ?? 0 }} ج.م</td>
-                            <td class="num">{{ $account->active_entitlements_count }}</td>
-                            <td>
+                            <td class="num" data-label="الرصيد"><strong>{{ $account->wallet?->balance_egp ?? 0 }} ج.م</strong></td>
+                            <td class="num" data-label="اشتراكات نشطة">{{ $account->active_entitlements_count }}</td>
+                            <td data-label="آخر صلاحية">
                                 @if ($latest)
                                     @php
                                         $entitlementClass = $latest->status === 'active' ? 'badge-success' : 'badge-neutral';
@@ -76,7 +116,7 @@
                                     —
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="مزامنة اللوحة">
                                 @if ($account->last_panel_sync_error)
                                     <span class="badge badge-danger">خطأ</span>
                                     <div class="muted content-cell">{{ \Illuminate\Support\Str::limit($account->last_panel_sync_error, 80) }}</div>

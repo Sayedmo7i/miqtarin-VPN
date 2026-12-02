@@ -1,7 +1,8 @@
 import 'package:go_router/go_router.dart';
 
-import '../core/auth/auth_service.dart';
 import '../core/api/customer_api.dart';
+import '../core/auth/auth_service.dart';
+import '../core/theme/theme_controller.dart';
 import '../core/vpn/vpn_connect_service.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
@@ -14,13 +15,11 @@ import '../features/wallet/wallet_screen.dart';
 
 class AppRouter {
   AppRouter({
-    required AuthService authService,
-    required CustomerApi customerApi,
-    required VpnConnectService connectService,
-  })  : authService = authService,
-        customerApi = customerApi,
-        connectService = connectService,
-        router = GoRouter(
+    required this.authService,
+    required this.customerApi,
+    required this.connectService,
+    this.themeController,
+  }) : router = GoRouter(
           initialLocation: '/login',
           refreshListenable: authService,
           redirect: (context, state) async {
@@ -41,13 +40,17 @@ class AppRouter {
           routes: [
             GoRoute(
               path: '/login',
-              builder: (context, state) =>
-                  LoginScreen(authService: authService),
+              builder: (context, state) => LoginScreen(
+                authService: authService,
+                themeController: themeController,
+              ),
             ),
             GoRoute(
               path: '/register',
-              builder: (context, state) =>
-                  RegisterScreen(authService: authService),
+              builder: (context, state) => RegisterScreen(
+                authService: authService,
+                themeController: themeController,
+              ),
             ),
             GoRoute(
               path: '/home/recharge',
@@ -58,6 +61,7 @@ class AppRouter {
               builder: (context, state, navigationShell) => CustomerShell(
                 navigationShell: navigationShell,
                 authService: authService,
+                themeController: themeController,
               ),
               branches: [
                 StatefulShellBranch(
@@ -104,5 +108,6 @@ class AppRouter {
   final AuthService authService;
   final CustomerApi customerApi;
   final VpnConnectService connectService;
+  final ThemeController? themeController;
   final GoRouter router;
 }

@@ -7,6 +7,7 @@
     <title>دخول الإدارة — مُقْتَرِن VPN</title>
     <link rel="icon" href="/assets/brand/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/smooth-cursor.css') }}">
     <script src="{{ asset('js/admin-theme.js') }}"></script>
 </head>
 <body>
@@ -48,6 +49,10 @@
 
     <section class="login-form-panel">
         <div class="login-topbar">
+            <a href="{{ url('/') }}" class="btn btn-secondary btn-sm">
+                <x-admin.icon name="external-link" size="16" />
+                <span>بوابة الخدمة</span>
+            </a>
             <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="تبديل المظهر">
                 <x-admin.icon name="sun" size="16" />
                 <span data-theme-label>الوضع الداكن</span>
@@ -127,5 +132,6 @@
     </section>
 </main>
 <script src="{{ asset('js/admin.js') }}" defer></script>
+<script src="{{ asset('js/smooth-cursor.js') }}" defer></script>
 </body>
 </html>

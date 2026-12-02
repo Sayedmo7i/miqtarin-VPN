@@ -31,10 +31,9 @@ class SmsPaymentWebhookController extends Controller
         $gateway = PaymentGateway::query()
             ->where('code', $gatewayCode)
             ->where('is_active', true)
-            ->where('webhook_secret', $secret)
             ->first();
 
-        if ($gateway === null) {
+        if ($gateway === null || ! hash_equals((string) $gateway->webhook_secret, $secret)) {
             Log::warning('SMS payment webhook rejected', LogRedactor::redactArray([
                 'gateway_code' => $gatewayCode,
                 'reason' => 'invalid_gateway_or_secret',

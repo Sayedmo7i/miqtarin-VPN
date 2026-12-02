@@ -27,3 +27,10 @@
 - **Package:** [flutter_sing_box](https://pub.dev/packages/flutter_sing_box) (pinned in `apps/mobile/pubspec.yaml`).
 - **License:** [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
 - **Obligations:** Distribute source or offer corresponding source for this dependency and any combined work per GPL-3.0 when shipping binaries. Keep this notice with distributions.
+
+## shadcn/ui, Origin UI, and Magic UI (Pattern & Component Adaptations)
+
+- **Use:** Layout, card, search input, filter tab, and cursor surface patterns adapted into vanilla Blade, CSS, and JS in `apps/api` (`apps/api/public/css/admin.css`, `apps/api/public/css/welcome.css`, `apps/api/public/css/smooth-cursor.css`, `apps/api/public/js/smooth-cursor.js`).
+- **Source:** [shadcn-ui/ui](https://github.com/shadcn-ui/ui), [origin-space/originui](https://github.com/origin-space/originui), [magicuidesign/magicui](https://github.com/magicuidesign/magicui).
+- **License:** [MIT License](https://opensource.org/license/mit).
+- **Notes:** Pure HTML/CSS/JS adaptations aligned to MUQTAREN design tokens (`--mq-*`); no runtime React or third-party CDN dependencies.

@@ -3,16 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:muqtaren_vpn/l10n/app_localizations.dart';
 
 import '../../core/auth/auth_service.dart';
+import '../../core/theme/theme_controller.dart';
 
 class CustomerShell extends StatelessWidget {
   const CustomerShell({
     super.key,
     required this.navigationShell,
     required this.authService,
+    this.themeController,
   });
 
   final StatefulNavigationShell navigationShell;
   final AuthService authService;
+  final ThemeController? themeController;
 
   Future<void> _logout(BuildContext context) async {
     await authService.logout();
@@ -23,10 +26,39 @@ class CustomerShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        centerTitle: false,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                'assets/brand/favicon.png',
+                width: 26,
+                height: 26,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(l10n.appTitle),
+          ],
+        ),
         actions: [
+          if (themeController != null)
+            IconButton(
+              tooltip: l10n.themeToggleLabel,
+              onPressed: () => themeController!.toggle(brightness),
+              icon: Icon(
+                isDark
+                    ? Icons.light_mode_outlined
+                    : Icons.dark_mode_outlined,
+              ),
+            ),
           IconButton(
             tooltip: l10n.logout,
             onPressed: () => _logout(context),
