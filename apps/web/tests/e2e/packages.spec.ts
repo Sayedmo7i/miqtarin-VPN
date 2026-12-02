@@ -159,7 +159,7 @@ test("dark theme keeps the catalog readable", async ({ page, context, baseURL })
 
 test("reduced motion still updates the highlight", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/packages");
+  await page.goto("/packages", { waitUntil: "networkidle" });
   const gigabytes = page.getByRole("spinbutton", { name: "الاستهلاك في الشهر" });
   const increaseGb = page.getByRole("button", { name: "زود الجيجا" });
   await increaseGb.click();

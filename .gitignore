@@ -48,10 +48,12 @@ deploy/marzban/secrets/
 # Next.js (apps/web)
 apps/web/node_modules/
 apps/web/.next/
+apps/web/.next-*/
 apps/web/out/
 apps/web/.env
 apps/web/.env*.local
 apps/web/next-env.d.ts
 apps/web/coverage/
 apps/web/*.tsbuildinfo
-
+apps/web/test-results/
+apps/web/playwright-report/

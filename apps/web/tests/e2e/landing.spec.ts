@@ -81,8 +81,9 @@ test("tunnel switch moves from disconnected to connected", async ({ page }) => {
 test("reduced motion keeps the tunnel on a static diagram", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openLanding(page, "dark", 1440, 900);
+  await page.waitForLoadState("networkidle");
   const tunnel = page.getByRole("region", { name: "محاكي النفق" });
-  await expect(tunnel).toHaveAttribute("data-motion", "static");
+  await expect(tunnel).toHaveAttribute("data-motion", "static", { timeout: 15_000 });
 
   await tunnel.getByRole("switch", { name: "جرّب الاتصال" }).click();
   await expect(tunnel).toHaveAttribute("data-phase", "connected");

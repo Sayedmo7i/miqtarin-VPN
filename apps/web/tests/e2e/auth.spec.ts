@@ -82,7 +82,9 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
   let apiServer: http.Server | null = null;
   let nextProcess: ChildProcess | null = null;
 
-  test.beforeAll(async () => {
+  test.beforeAll(async ({}, testInfo) => {
+    testInfo.setTimeout(90_000);
+
     const usersByUsername = new Map<string, MockUser>([
       [
         "login_tester",
@@ -289,7 +291,7 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
       apiServer!.listen(API_PORT, "127.0.0.1", () => resolve());
     });
 
-    // Check if an external webServer is already up on BASE_URL; if not, boot `next start` on isolated PORT.
+    // Boot an isolated dev server with its own distDir so `.next` is never overwritten mid-suite.
     let alreadyRunning = false;
     try {
       const probe = await fetch(`${BASE_URL}/api/health`);
@@ -300,25 +302,43 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
 
     if (!alreadyRunning) {
       const webRoot = path.resolve(process.cwd());
-      nextProcess = spawn("npx", ["next", "start", "-p", String(PORT)], {
+      const nextBin = path.join(webRoot, "node_modules", ".bin", "next");
+      nextProcess = spawn(nextBin, ["dev", "--turbopack", "-p", String(PORT)], {
         cwd: webRoot,
+        detached: true,
         env: {
           ...process.env,
-          NODE_ENV: "production",
+          NODE_ENV: "development",
+          NEXT_DIST_DIR: ".next-e2e-auth",
           API_BASE_URL: `http://127.0.0.1:${API_PORT}`,
           SESSION_SECRET: "e2e-test-session-secret-more-than-32-chars",
           GOOGLE_ALLOWED_REDIRECT_URIS: `${BASE_URL}/auth/google/callback`,
         },
         stdio: "pipe",
       });
-      await waitForHealth(`${BASE_URL}/api/health`);
+      await waitForHealth(`${BASE_URL}/api/health`, 75_000);
+      await Promise.all([
+        fetch(`${BASE_URL}/login`).catch(() => null),
+        fetch(`${BASE_URL}/register`).catch(() => null),
+        fetch(`${BASE_URL}/auth/google/callback?error=access_denied`).catch(() => null),
+        fetch(`${BASE_URL}/packages`).catch(() => null),
+      ]);
     }
   });
 
   test.afterAll(async () => {
-    if (nextProcess) {
-      nextProcess.kill("SIGTERM");
-      await new Promise((r) => setTimeout(r, 300));
+    if (nextProcess?.pid) {
+      try {
+        process.kill(-nextProcess.pid, "SIGTERM");
+      } catch {
+        nextProcess.kill("SIGTERM");
+      }
+      await new Promise((r) => setTimeout(r, 400));
+      try {
+        process.kill(-nextProcess.pid, "SIGKILL");
+      } catch {
+        // already exited
+      }
     }
     if (apiServer) {
       await new Promise<void>((resolve) => apiServer!.close(() => resolve()));
@@ -426,7 +446,7 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
     await page.locator("#login-password").fill("StrongPass123!");
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
 
-    await expect(page).toHaveURL(`${BASE_URL}/portal?buy=2`);
+    await expect(page).toHaveURL(`${BASE_URL}/portal?buy=2`, { timeout: 25_000 });
 
     await context.clearCookies();
     await page.goto(`${BASE_URL}/login?next=${encodeURIComponent("//evil.com")}`);
@@ -435,13 +455,14 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
     await page.locator("#login-password").fill("StrongPass123!");
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
 
-    await expect(page).toHaveURL(`${BASE_URL}/portal`);
+    await expect(page).toHaveURL(`${BASE_URL}/portal`, { timeout: 25_000 });
   });
 
   test("Google OAuth redirect and /auth/google/callback establish HttpOnly session and handle denied OAuth cleanly", async ({
     page,
     context,
   }) => {
+    test.setTimeout(60_000);
     await context.clearCookies();
     await page.goto(`${BASE_URL}/auth/google/callback?error=access_denied`);
     await expect(
@@ -455,7 +476,7 @@ test.describe("Customer Auth, Google OAuth & Wasender OTP", () => {
 
     await page.getByRole("button", { name: "المتابعة باستخدام Google" }).click();
 
-    await expect(page).toHaveURL(`${BASE_URL}/packages`);
+    await expect(page).toHaveURL(`${BASE_URL}/packages`, { timeout: 25_000 });
 
     const cookies = await context.cookies();
     const sessionCookie = cookies.find((c) => c.name === "mq_customer_session");
