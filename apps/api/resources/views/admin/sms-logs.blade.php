@@ -1,32 +1,45 @@
 @extends('admin.layout')
 
-@section('title', 'سجل الرسائل القصيرة')
+@section('title', 'سجل SMS')
+@section('heading', 'سجل الرسائل القصيرة')
+@section('subtitle', 'آخر ١٠٠ رسالة من جسر الدفع عبر SMS')
 
 @section('content')
-    <div class="ops-summary">
-        <h2 style="font-size:1rem;margin:0 0 0.5rem;">ملخص جسر SMS</h2>
-        <ul class="muted" style="list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:1rem 1.5rem;">
-            <li>آخر ويب هوك:
+    <div class="stats">
+        <div class="stat">
+            <span class="label">آخر ويب هوك (القاهرة)</span>
+            <span class="value" style="font-size:1.125rem">
                 @if ($smsOps['last_webhook_at_cairo'] ?? null)
-                    {{ \Illuminate\Support\Carbon::parse($smsOps['last_webhook_at_cairo'])->timezone('Africa/Cairo')->format('Y-m-d H:i') }} (القاهرة)
+                    {{ \Illuminate\Support\Carbon::parse($smsOps['last_webhook_at_cairo'])->timezone('Africa/Cairo')->format('Y-m-d H:i') }}
                 @else
                     —
                 @endif
-            </li>
-            <li>فشل (24 ساعة): <strong>{{ $smsOps['failures']['last_24h'] ?? 0 }}</strong></li>
-            <li>فشل (إجمالي): <strong>{{ $smsOps['failures']['total'] ?? 0 }}</strong></li>
-            <li>بانتظار المطابقة: <strong>{{ $smsOps['awaiting_match'] ?? 0 }}</strong></li>
-            <li>نجاح (24 ساعة): <strong>{{ $smsOps['success_last_24h'] ?? 0 }}</strong></li>
-        </ul>
+            </span>
+        </div>
+        <div class="stat {{ ($smsOps['failures']['last_24h'] ?? 0) > 0 ? 'alert' : '' }}">
+            <span class="label">فشل (24 ساعة)</span>
+            <span class="value">{{ $smsOps['failures']['last_24h'] ?? 0 }}</span>
+        </div>
+        <div class="stat">
+            <span class="label">فشل (إجمالي)</span>
+            <span class="value">{{ $smsOps['failures']['total'] ?? 0 }}</span>
+        </div>
+        <div class="stat">
+            <span class="label">بانتظار المطابقة</span>
+            <span class="value">{{ $smsOps['awaiting_match'] ?? 0 }}</span>
+        </div>
+        <div class="stat">
+            <span class="label">نجاح (24 ساعة)</span>
+            <span class="value">{{ $smsOps['success_last_24h'] ?? 0 }}</span>
+        </div>
     </div>
 
-    <p class="muted">آخر ١٠٠ رسالة واردة من جسر الدفع عبر SMS.</p>
-
-    @if ($logs->isEmpty())
-        <p>لا توجد رسائل مسجلة بعد.</p>
-    @else
-        <table>
-            <thead>
+    <div class="panel">
+        @if ($logs->isEmpty())
+            <p class="empty">لا توجد رسائل مسجلة بعد.</p>
+        @else
+            <table>
+                <thead>
                 <tr>
                     <th>المعرف</th>
                     <th>الحالة</th>
@@ -35,19 +48,20 @@
                     <th>طلب الشحن</th>
                     <th>الوقت</th>
                 </tr>
-            </thead>
-            <tbody>
+                </thead>
+                <tbody>
                 @foreach ($logs as $log)
                     <tr>
                         <td>{{ $log->id }}</td>
-                        <td>{{ $log->status }}</td>
+                        <td><span class="badge">{{ $log->status }}</span></td>
                         <td>{{ $log->sender ?? '—' }}</td>
                         <td class="content-cell">{{ \Illuminate\Support\Str::limit($log->content, 120) }}</td>
                         <td>{{ $log->recharge_request_id ?? '—' }}</td>
                         <td>{{ $log->created_at?->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
-    @endif
+                </tbody>
+            </table>
+        @endif
+    </div>
 @endsection
