@@ -41,3 +41,6 @@ apps/mobile/.metadata
 .scratch/
 
 deploy/marzban/.env
+deploy/marzban/data/
+deploy/marzban/secrets/
+**/reality.env

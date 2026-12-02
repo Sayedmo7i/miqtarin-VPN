@@ -213,6 +213,8 @@ export MARZBAN_ADMIN_PASS='...'
 marzban backup   # بعد تثبيت marzban-scripts
 ```
 
+لتجربة MUQTAREN تحت `/opt/muqtaren-marzban`: احتفظ بـ `./data` و `./secrets/reality.env` (صلاحية 600).  
+ثبّت VLESS TCP REALITY (`8443`, SNI `ea.com`) عبر `ensure-vless-reality-inbound.sh` — انظر `docs/ops/marzban-aapanel-safe-guide.md` §7 و `deploy/marzban/README.md`.
 ---
 
 ## 8. مراجع
