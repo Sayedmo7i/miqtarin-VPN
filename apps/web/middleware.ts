@@ -84,6 +84,14 @@ export function middleware(request: NextRequest) {
   if (action.type === "rewrite") {
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname = action.pathname;
+    // Behind a TLS-terminating proxy, nextUrl may become https://127.0.0.1:PORT.
+    // Internal rewrites must speak plain HTTP to the local Next listener.
+    if (
+      rewriteUrl.hostname === "localhost" ||
+      rewriteUrl.hostname === "127.0.0.1"
+    ) {
+      rewriteUrl.protocol = "http:";
+    }
     return applySecurityHeaders(
       NextResponse.rewrite(rewriteUrl, {
         request: { headers: requestHeaders },
