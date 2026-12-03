@@ -99,6 +99,7 @@ curl -fsS -o /dev/null -w "%{http_code}\n" https://admin.vpn.muqtaren.com/login
 - Modify `/www/wwwroot/seha_v2`, `/www/wwwroot/muqtaren` (old Node site on `:9000`), travel/client sites, or Marzban under `/opt`.
 - Restart global PHP-FPM or reboot nginx (only `nginx -t` / reload if an operator edits MUQTAREN vhosts manually).
 - Invent or overwrite missing `.env` / `.env.production` secrets.
+- Delete live SQLite files under `apps/api/database/*.sqlite` (explicitly excluded from rsync).
 
 ---
 

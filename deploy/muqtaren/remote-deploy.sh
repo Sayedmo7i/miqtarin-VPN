@@ -88,6 +88,8 @@ deploy_api() {
   rsync -a --delete \
     --exclude '.git/' \
     --exclude 'apps/api/.env' \
+    --exclude 'apps/api/database/*.sqlite' \
+    --exclude 'apps/api/database/*.sqlite-*' \
     --exclude 'apps/api/storage/logs/' \
     --exclude 'apps/api/storage/framework/cache/' \
     --exclude 'apps/api/storage/framework/sessions/' \
@@ -138,7 +140,8 @@ deploy_web() {
   chown -R "$WWW_USER:$WWW_GROUP" "$WEB_ROOT"
 
   [[ -x "${NODE_BIN_DIR}/npm" ]] || die "npm missing under ${NODE_BIN_DIR}"
-  sudo -u "$WWW_USER" -H bash -lc "export PATH='${NODE_BIN_DIR}:\$PATH'; cd '$WEB_ROOT' && npm ci --cache '$WEB_ROOT/.npm-cache' && npm run build"
+  # www's login env can omit /bin; esbuild postinstall then fails with `spawn sh ENOENT`.
+  sudo -u "$WWW_USER" -H bash -lc "export PATH='/usr/bin:/bin:${NODE_BIN_DIR}:\$PATH'; export npm_config_script_shell=/bin/bash; cd '$WEB_ROOT' && rm -rf node_modules && npm ci --cache '$WEB_ROOT/.npm-cache' && npm run build"
 
   if [[ -f /etc/systemd/system/muqtaren-web.service ]]; then
     systemctl restart muqtaren-web.service
