@@ -269,3 +269,5 @@ Do **not** run Marzban install steps from this runbook; do **not** bind Laravel 
 | `docs/ops/wasender-otp.md` | Wasender env + OTP curl path |
 | `docs/ops/sms-bridge-egypt.md` | Egypt forwarder + webhook samples |
 | `docs/ops/app-host-deploy.md` | This runbook |
+| `docs/ops/cicd.md` | GitHub Actions CI/CD (MUQTAREN allowlisted deploy) |
+| `deploy/muqtaren/remote-deploy.sh` | Server-side CD entrypoint |
