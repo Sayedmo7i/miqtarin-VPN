@@ -23,8 +23,13 @@ Status: planning — spec + ticket breakdown in progress.
 | D16 | One Marzban user per Account | [0014](adr/0014-one-marzban-user-per-account.md) |
 | D17 | EGP only | [0015](adr/0015-egp-wallet-only.md) |
 | D18 | flutter_sing_box client engine | [0016](adr/0016-flutter-sing-box-client-engine.md) |
+| D19 | Separate `apps/web` (Next.js) on `vpn.muqtaren.com` | [0017](adr/0017-nextjs-web-portal-and-storefront.md) |
+| D20 | Web Store + Export Profile & Admin App Releases | [0018](adr/0018-web-export-profile-and-managed-releases.md) |
+| D21 | `vpn.api.muqtaren.com` pure JSON API; Admin on `admin.vpn.muqtaren.com` | [0019](adr/0019-pure-api-and-isolated-admin-domain.md) |
 
-## Deferred (not blocking shared understanding)
+## Settled Hostnames & Deferred Content
 
-- Public domain / API hostname — ops when deploying App Host (runbook: `docs/ops/app-host-deploy.md`; suggested `api.muqtaren.com`).
-- First Package catalog prices — Admin content, not architecture.
+- **Public Web & Customer Portal**: `https://vpn.muqtaren.com/` (`apps/web`)
+- **Pure JSON API**: `https://vpn.api.muqtaren.com/` (`apps/api`)
+- **Isolated Admin Console**: `https://admin.vpn.muqtaren.com/` (`apps/web` admin route group)
+- **Deferred (not blocking architecture)**: First Package catalog prices — Admin content.

@@ -39,7 +39,7 @@ class AdminPackageCrudTest extends TestCase
     public function test_admin_can_crud_packages_with_connection_profile(): void
     {
         $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($admin, ['admin']);
 
         $create = $this->postJson('/api/admin/packages', $this->validPayload());
         $create->assertCreated();

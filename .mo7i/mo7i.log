@@ -28,3 +28,59 @@
   Skills: [mo7i, muqtaren-brand, impeccable, security-audit, laravel-security, poteto-mode, diagnosing-bugs, ask-matt]
   Checks: phpunit=114/114 (589 assertions), pint(touched)=PASS, composer-audit=PASS, flutter-test=20/20, flutter-analyze=0-errors(29 SDK-3.47-infos), impeccable-detect=6 warnings(overused-font Inter per DESIGN.md), browser/device-runtime=NOT_RUN
 
+[2026-12-02T06:35:00Z] TASK: "Plan MUQTAREN VPN website (landing page, web Export Profile store, downloads, 29 UI libraries, security, skills)" | DOMAIN: planning+domain-modeling+ui-ux+security | STATUS: PASS | MODE: planning
+  Tools: [view_file, run_command, ask_question, read_url_content, replace_file_content, write_to_file]
+  Skills: [mo7i, muqtaren-brand, impeccable, grill-with-docs, grilling, domain-modeling, ask-matt, poteto-mode, laravel-security]
+  Installed: []
+  Phases: [1, 2, 3, 6, 7, 8, 10, 12, 14, 15, 16]
+  RunLog: .mo7i/runs/20261202T063500Z.json
+[2026-12-02T06:45:00Z] TASK: "Finalize pure-API split (vpn.api.muqtaren.com), customer web (vpn.muqtaren.com), isolated admin (admin.vpn.muqtaren.com), and import 8 official brand assets" | DOMAIN: planning+brand-assets+security | STATUS: PASS | MODE: planning
+  Tools: [view_file, run_command, ask_question, replace_file_content, write_to_file]
+  Skills: [mo7i, muqtaren-brand, impeccable, grill-with-docs, grilling, domain-modeling, ask-matt, poteto-mode, laravel-security]
+  Installed: []
+  Phases: [1, 2, 3, 6, 7, 10, 12, 14, 15, 16]
+  RunLog: .mo7i/runs/20261202T064500Z.json
+[2026-12-02T06:50:00Z] TASK: "Write formal spec (docs/specs/website-portal.md) and 10 detailed tickets (25-34) with kinetic motion, all 29 UI sites, skills, tools" | DOMAIN: spec+tickets+motion+security | STATUS: PASS | MODE: planning
+  Tools: [view_file, run_command, write_to_file]
+  Skills: [mo7i, muqtaren-brand, impeccable, to-spec, to-tickets, ask-matt, poteto-mode, laravel-security]
+  Installed: []
+  Phases: [1, 2, 3, 6, 7, 10, 12, 14, 15, 16]
+  RunLog: .mo7i/runs/20261202T065000Z.json
+[2026-12-02T06:55:00Z] TASK: "Push web spec/assets to GitHub, publish Epic #33 & Tickets #34-#43, launch Frontier 1 (#34, #35)" | DOMAIN: orchestration+backend | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, write_to_file, delegate_task]
+  Skills: [mo7i, poteto-mode, implement-spec, to-tickets]
+  Installed: []
+  Phases: [1, 2, 6, 11, 12, 14, 16]
+  RunLog: .mo7i/runs/20261202T065500Z.json
+[2026-12-02T06:58:00Z] TASK: "Verify UI Moments and sync to WEBSITE-PLAN & GitHub issues #36,#37,#38,#39,#42" | DOMAIN: design-planning+orchestration | STATUS: PASS | MODE: standard
+  Tools: [search_web, read_url_content, run_command, replace_file_content, write_to_file, view_file]
+  Skills: [mo7i, muqtaren-brand, poteto-mode]
+  Installed: []
+  Phases: [1, 6, 8, 12, 14, 16]
+  RunLog: .mo7i/runs/20261202T065800Z.json
+[2026-12-02T07:01:00Z] TASK: "Merge #34, open PR #44, and install web skills (shadcn, nextjs, tailwind, playwright)" | DOMAIN: integration+orchestration | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, write_to_file, link_pull_request]
+  Skills: [mo7i, poteto-mode, shadcn, implement-spec]
+  Installed: [shadcn, nextjs-app-router-patterns, tailwind-design-system, playwright-best-practices]
+  Phases: [8, 9, 12, 13, 14, 16]
+  RunLog: .mo7i/runs/20261202T070100Z.json
+[2026-12-02T07:02:00Z] TASK: "Merge #35, verify 135 API tests + audit, update PR #44, launch #36 + UI recipe exploration" | DOMAIN: integration+orchestration | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, replace_file_content, write_to_file, delegate_task]
+  Skills: [mo7i, poteto-mode, implement-spec]
+  Installed: []
+  Phases: [11, 12, 13, 14, 16]
+  RunLog: .mo7i/runs/20261202T070200Z.json
+[2026-12-02T16:34:00Z] TASK: "Ticket 34 (#43): Interactive Guides (/guides/*), Technical SEO, Strict CSP, Security Audit & Runbooks; close Epic #33" | DOMAIN: web+api+security+docs | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, write_to_file, replace_file_content, manage_task, link_pull_request]
+  Skills: [mo7i, muqtaren-brand, poteto-mode, principle-prove-it-works, principle-boundary-discipline]
+  Installed: []
+  Phases: [1, 2, 3, 6, 7, 11, 12, 13, 14, 15, 16]
+  Checks: phpunit=132/132(841), pint=PASS, composer-audit=clean, tsc=PASS, lint=PASS, vitest=58/58, next-build=31/31, playwright=34/34, impeccable-detect-guides=0, npm-audit-omit-dev=2-postcss-in-next15
+  RunLog: .mo7i/runs/20261202T163400Z.json
+[2026-12-02T16:39:00Z] TASK: "Review subagent commit c4e234d and selectively adopt non-redundant hardening improvements onto t3/476e055a" | DOMAIN: web+api+security+docs | STATUS: PASS | MODE: standard
+  Tools: [run_command, view_file, replace_file_content, write_to_file, manage_task, link_pull_request]
+  Skills: [mo7i, muqtaren-brand, poteto-mode]
+  Installed: []
+  Phases: [1, 6, 12, 13, 14, 15, 16]
+  Checks: phpunit=132/132(842), pint=PASS, composer-audit=clean, tsc=PASS, lint=PASS, vitest=58/58, next-build=PASS, playwright-guides=2/2, impeccable-detect-guides=0, npm-audit-omit-dev=2-postcss-in-next15
+  RunLog: .mo7i/runs/20261202T163900Z.json
