@@ -243,12 +243,13 @@ html.muqtarin-cursor-active [contenteditable="true"] {
 
 #muqtarin-smooth-cursor .muqtarin-cursor-ring {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  /* Physical top/left: pointer coords are viewport-physical, not logical RTL. */
+  top: 0;
+  left: 0;
   width: 24px;
   height: 24px;
-  margin-inline-start: -12px;
-  margin-block-start: -12px;
+  margin-left: -12px;
+  margin-top: -12px;
   border-radius: 9999px;
   border: 1.5px solid color-mix(in srgb, var(--mq-pine) 35%, transparent);
   background: color-mix(in srgb, var(--mq-emerald) 6%, transparent);
@@ -289,8 +290,8 @@ html.muqtarin-cursor-active [contenteditable="true"] {
 
 #muqtarin-smooth-cursor .muqtarin-cursor-pointer {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  top: 0;
+  left: 0;
   will-change: transform;
   pointer-events: none;
 }
@@ -299,8 +300,8 @@ html.muqtarin-cursor-active [contenteditable="true"] {
   display: block;
   width: 24px;
   height: 24px;
-  margin-inline-start: -3px;
-  margin-block-start: -2.5px;
+  margin-left: -3px;
+  margin-top: -2.5px;
   transform-origin: 3px 2.5px;
   transition: opacity var(--mq-motion);
 }
@@ -311,12 +312,12 @@ html.muqtarin-cursor-active [contenteditable="true"] {
 
 #muqtarin-smooth-cursor .muqtarin-cursor-scroll-dir {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  top: 0;
+  left: 0;
   width: 24px;
   height: 24px;
-  margin-inline-start: -12px;
-  margin-block-start: -12px;
+  margin-left: -12px;
+  margin-top: -12px;
   transform-origin: 12px 12px;
   opacity: 0;
   pointer-events: none;
@@ -338,12 +339,12 @@ html.muqtarin-cursor-active [contenteditable="true"] {
 
 #muqtarin-autoscroll-anchor {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  top: 0;
+  left: 0;
   width: 34px;
   height: 34px;
-  margin-inline-start: -17px;
-  margin-block-start: -17px;
+  margin-left: -17px;
+  margin-top: -17px;
   border-radius: 9999px;
   z-index: 2147483646;
   pointer-events: none;
