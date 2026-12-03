@@ -1,0 +1,71 @@
+name: Deploy MUQTAREN (App Host)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to deploy"
+        required: true
+        type: choice
+        options: [all, api, web]
+        default: all
+      ref:
+        description: "Git ref (branch/tag/SHA). Empty = this workflow SHA."
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "apps/web/**"
+      - "deploy/muqtaren/**"
+      - ".github/workflows/deploy-muqtaren.yml"
+
+concurrency:
+  group: deploy-muqtaren-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: SSH deploy (allowlisted paths only)
+    runs-on: ubuntu-latest
+    # Optional: add `environment: production` later for required reviewers.
+    steps:
+      - name: Resolve inputs
+        id: meta
+        run: |
+          TARGET="${{ github.event.inputs.target || 'all' }}"
+          REF="${{ github.event.inputs.ref }}"
+          if [ -z "$REF" ]; then REF="${{ github.sha }}"; fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "Deploying TARGET=$TARGET REF=$REF"
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.MUQTAREN_DEPLOY_HOST }}
+          username: ${{ secrets.MUQTAREN_DEPLOY_USER }}
+          key: ${{ secrets.MUQTAREN_DEPLOY_SSH_KEY }}
+          port: 22
+          script_stop: true
+          # Never pass password; use a deploy key with allowlisted access.
+          script: |
+            set -euo pipefail
+            API_ROOT=/www/wwwroot/vpn.api.muqtaren.com
+            WEB_ROOT=/www/wwwroot/vpn.muqtaren.com
+            # Prefer repo copy of the script once present; bootstrap from GitHub otherwise.
+            if [ -x "$API_ROOT/deploy/muqtaren/remote-deploy.sh" ]; then
+              SCRIPT="$API_ROOT/deploy/muqtaren/remote-deploy.sh"
+            else
+              mkdir -p /tmp/muqtaren-ci
+              curl -fsSL "https://raw.githubusercontent.com/Sayedmo7i/miqtarin-VPN/main/deploy/muqtaren/remote-deploy.sh" \
+                -o /tmp/muqtaren-ci/remote-deploy.sh
+              chmod +x /tmp/muqtaren-ci/remote-deploy.sh
+              SCRIPT=/tmp/muqtaren-ci/remote-deploy.sh
+            fi
+            export REF='${{ steps.meta.outputs.ref }}'
+            export TARGET='${{ steps.meta.outputs.target }}'
+            export API_ROOT WEB_ROOT
+            bash "$SCRIPT"
