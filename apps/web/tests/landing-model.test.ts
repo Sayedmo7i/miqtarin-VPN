@@ -85,15 +85,16 @@ describe("landing catalog view", () => {
     expect(view.packages.teasers).toHaveLength(1);
     expect(view.packages.teasers[0]?.priceLabel).toBe("1,500 ج.م");
     expect(view.packages.teasers[0]?.quotaLabel).toBe("100 GB");
+    expect(view.packages.teasers[0]).toMatchObject({ durationDays: 30, connections: 2 });
     expect(view.downloads.links[0]).toMatchObject({
       platform: "android",
       href: "https://downloads.muqtaren.com/app.apk",
       external: true,
-      action: "حمّل Android",
+      action: "حمّل أندرويد",
       note: "الإصدار 1.4.0",
     });
     expect(view.downloads.links[1]?.href).toBe("/download");
-    expect(view.downloads.links[2]?.note).toBe("ملف التصدير غير منشور بعد.");
+    expect(view.downloads.links[2]?.note).toBe("ملف الكونفج غير منشور بعد.");
   });
 
   it("drops unsafe download urls and reports an offline catalog", () => {
