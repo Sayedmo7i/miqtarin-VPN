@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { CustomerChrome } from "@/components/layout/customer-chrome";
 import type { CustomerAccountUser } from "@/lib/customer-auth-bff";
 import { CUSTOMER_COOKIE_NAME, decryptSession } from "@/lib/session";
 
@@ -13,12 +12,14 @@ export async function getInitialCustomerUser(): Promise<CustomerAccountUser | nu
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-10 sm:px-8 sm:py-12">
-        {children}
+    <CustomerChrome>
+      <main className="relative flex flex-1 flex-col justify-center px-4 py-10 sm:px-8 sm:py-12">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-radial-[ellipse_at_top] from-emerald/15 to-transparent to-70% dark:from-pine/55"
+        />
+        <div className="relative mx-auto w-full max-w-lg">{children}</div>
       </main>
-      <SiteFooter />
-    </div>
+    </CustomerChrome>
   );
 }

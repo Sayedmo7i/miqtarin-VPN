@@ -158,7 +158,7 @@ test.describe("Guides, Technical SEO, and CSP End-to-End", () => {
     await filterGroup.getByRole("button", { name: "iOS" }).click();
     await expect(
       page.getByRole("link", {
-        name: /استيراد ملف التصدير \(iOS \/ NetMod\)/,
+        name: /استيراد الكونفج على آيفون وNetMod/,
       }),
     ).toBeVisible();
     await expect(

@@ -11,16 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "استيراد Export Profile على iOS وNetMod وحدود الأجهزة",
+  title: "استيراد الكونفج على آيفون وNetMod وحدود الأجهزة",
   description:
-    "دليل تشغيل مُقْتَرِن VPN على أجهزة iOS عبر v2raytun وStreisand وعلى الكمبيوتر عبر NetMod مع شرح concurrent_connection_limit وطابور الباقات.",
+    "دليل تشغيل مُقْتَرِن VPN على آيفون عبر v2raytun وStreisand وعلى الكمبيوتر عبر NetMod مع شرح حد الأجهزة وطابور الباقات.",
   alternates: {
     canonical: "/guides/export-profile-ios",
   },
 };
 
 const TOC: readonly TocSection[] = [
-  { id: "get-export-link", label: "استخراج رابط Export Profile وQR" },
+  { id: "get-export-link", label: "استخراج الكونفج ورمز QR" },
   { id: "ios-netmod-apps", label: "الاستيراد في v2raytun وStreisand وNetMod" },
   { id: "concurrent-limit", label: "فهم حد الأجهزة المتزامنة" },
   { id: "stacked-queue", label: "نظام الطابور التلقائي للباقات" },
@@ -48,9 +48,9 @@ const QUEUE_TIMELINE: StepTrackItem[] = [
 export default function ExportProfileIosGuidePage() {
   return (
     <GuideArticleShell
-      title="استيراد Export Profile على iOS وNetMod وحدود الأجهزة المتزامنة"
-      shortTitle="iOS وNetMod وحدود الأجهزة"
-      description="لأجهزة iPhone وiPad أو مستخدمي NetMod، تقدر تستخرج رابط الإعدادات الآمن (VLESS Reality) أو رمز QR من بوابة العميل وتشغله في ثوانٍ بدون أي تعقيد."
+      title="استيراد الكونفج على آيفون وNetMod وحدود الأجهزة المتزامنة"
+      shortTitle="آيفون وNetMod وحدود الأجهزة"
+      description="لأجهزة آيفون أو مستخدمي NetMod، تقدر تستخرج ملف الكونفج أو رمز QR من بوابة العميل وتشغله في ثوانٍ."
       readTimeMinutes={5}
       badges={["iOS", "NetMod", "v2raytun", "Streisand"]}
       toc={TOC}
@@ -66,37 +66,28 @@ export default function ExportProfileIosGuidePage() {
                 aria-hidden="true"
                 className="text-pine dark:text-emerald"
               />
-              <span>1. استخراج الرابط ورمز QR من بوابة العميل</span>
+              <span>1. استخراج الكونفج ورمز QR من بوابة العميل</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm leading-[1.7] text-muted-foreground">
             <p>
-              تأكد أولاً إن عندك باقة نشطة (<Badge variant="outline">active</Badge>
-              ). افتح{" "}
+              تأكد أولاً إن عندك باقة نشطة. افتح{" "}
               <Link
                 href="/portal"
                 className="font-bold text-pine underline-offset-4 hover:underline dark:text-emerald"
               >
                 بوابة العميل
               </Link>{" "}
-              ثم انتقل إلى قسم{" "}
-              <span dir="ltr" className="font-mono font-semibold text-foreground">
-                Export Profile
-              </span>
-              .
+              ثم انتقل إلى قسم <strong className="text-foreground">ملف الكونفج</strong>.
             </p>
             <ul className="flex flex-col gap-2">
               <li className="rounded-md border border-border bg-background p-3">
-                اضغط <strong className="text-foreground">استخراج / تحديث رابط التصدير</strong>{" "}
-                لتوليد رابط{" "}
-                <span dir="ltr" className="font-mono text-foreground">
-                  vless://...
-                </span>{" "}
-                ورمز QR محلي يظهر مباشرة في الصفحة.
+                اضغط <strong className="text-foreground">نسخ الكونفج</strong> أو{" "}
+                <strong className="text-foreground">عرض رمز QR</strong> عشان تاخد الإعدادات
+                الجاهزة من باقتك.
               </li>
               <li className="rounded-md border border-border bg-background p-3">
-                احتفظ بهذا الرابط لنفسك فقط، لأنه مربوط باشتراكك وحد أجهزتك
-                المتزامنة.
+                احتفظ بالكونفج لنفسك فقط، لأنه مربوط باشتراكك وحد أجهزتك المتزامنة.
               </li>
             </ul>
           </CardContent>
@@ -141,9 +132,7 @@ export default function ExportProfileIosGuidePage() {
                 <span dir="ltr" className="font-mono">+</span> اختر{" "}
                 <span dir="ltr" className="font-mono">Scan QR Code</span> أو{" "}
                 <span dir="ltr" className="font-mono">Import from Clipboard</span>
-                . تأكد من ظهور البروفايل بإعدادات{" "}
-                <span dir="ltr" className="font-mono">VLESS + Reality</span> ثم
-                فعّل الاتصال.
+                . تأكد من ظهور الكونفج بعد الاستيراد ثم فعّل الاتصال.
               </p>
             </div>
 
@@ -155,7 +144,7 @@ export default function ExportProfileIosGuidePage() {
                 <Badge variant="outline">Windows / Android</Badge>
               </div>
               <p className="text-xs leading-[1.7] text-muted-foreground">
-                انسخ رابط التصدير من بوابة العميل، ثم داخل{" "}
+                انسخ الكونفج من بوابة العميل، ثم داخل{" "}
                 <span dir="ltr" className="font-mono">NetMod</span> اضغط{" "}
                 <span dir="ltr" className="font-mono">+</span> واختر{" "}
                 <span dir="ltr" className="font-mono">Import from Clipboard</span>{" "}

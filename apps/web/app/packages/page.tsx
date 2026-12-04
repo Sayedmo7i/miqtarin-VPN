@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { PaymentMarksStrip } from "@/components/brand/payment-marks";
 import { PackagesStorefront } from "@/components/packages/packages-storefront";
 import { parsePublicPackageList } from "@/components/packages/model";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { CUSTOMER_COOKIE_NAME, decryptSession } from "@/lib/session";
 export const metadata: Metadata = {
   title: "باقات الاتصال",
   description:
-    "باقات مُقْتَرِن VPN بالجنيه المصري. شراء الباقة يفتح الاتصال من التطبيق وتصدير ملف التعريف من نفس الحساب.",
+    "باقات مُقْتَرِن VPN بالجنيه المصري. اشترِ الباقة، اتصل من التطبيق، أو خد ملف الكونفج لآيفون من نفس الحساب.",
 };
 
 interface PackagesPageProps {
@@ -53,10 +54,11 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
           باقات الاتصال
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">
-          لما تشتري الباقة، نفس الحساب يفتح الاتصال بضغطة واحدة في تطبيق Android
-          وWindows، وتصدير ملف التعريف (VLESS ورمز QR) من الويب وiOS. الاتنين تحت
-          الحساب نفسه، وفي طابور الاستحقاق نفسه.
+          لما تشتري الباقة، نفس الحساب يفتح الاتصال بضغطة في تطبيق أندرويد وويندوز،
+          وملف الكونفج (رابط ورمز QR) لآيفون من البوابة. الاتنين تحت الحساب نفسه، وفي
+          طابور الاستحقاق نفسه. الرصيد بالجنيه عبر فودافون كاش أو إنستاباي.
         </p>
+        <PaymentMarksStrip size="sm" className="gap-2" />
         <div>
           <Button asChild variant="outline">
             <Link href="/download">حمّل التطبيق</Link>

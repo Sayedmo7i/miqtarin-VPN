@@ -17,6 +17,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { PAYMENT_MARKS, PAYMENT_NAMES, PaymentMarksStrip } from "@/components/brand/payment-marks";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import type { LandingCatalogView, PackageTeaser } from "@/components/landing/catalog-view";
 import {
@@ -32,33 +33,6 @@ import {
 } from "@/components/landing/scroll-cinema/use-cinema-scroll";
 import type { AppReleasePlatform } from "@/lib/public-catalog";
 import "./cinema.css";
-
-interface PaymentMark {
-  id: "vodafone_cash" | "instapay";
-  name: string;
-  src: string;
-  alt: string;
-  width: number;
-}
-
-const PAYMENT_MARKS: readonly PaymentMark[] = [
-  {
-    id: "vodafone_cash",
-    name: "فودافون كاش",
-    src: "/assets/payments/vodafone-cash.svg",
-    alt: "فودافون كاش",
-    width: 240,
-  },
-  {
-    id: "instapay",
-    name: "إنستاباي",
-    src: "/assets/payments/instapay.svg",
-    alt: "إنستاباي",
-    width: 183,
-  },
-];
-
-const PAYMENT_NAMES = PAYMENT_MARKS.map((mark) => mark.name).join(" أو ");
 
 const HEADLINE = ["اتصال", "جاهز", "بضغطة", "واحدة"] as const;
 
@@ -284,13 +258,7 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
               </p>
               <div className="pay-strip">
                 <p className="pay-strip__label">اشحن رصيدك عن طريق</p>
-                <ul className="pay-strip__marks" aria-label="طرق الدفع">
-                  {PAYMENT_MARKS.map((mark) => (
-                    <li key={mark.id} className="pay-strip__mark">
-                      <Image src={mark.src} alt={mark.alt} width={mark.width} height={64} />
-                    </li>
-                  ))}
-                </ul>
+                <PaymentMarksStrip />
                 <p className="pay-strip__note">الرصيد بيتضاف لحسابك بعد تأكيد التحويل.</p>
               </div>
             </div>

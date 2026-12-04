@@ -1,8 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, Clock, ShieldCheck } from "lucide-react";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { CustomerChrome } from "@/components/layout/customer-chrome";
 import { ReadingProgress } from "@/components/guides/reading-progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +31,7 @@ export function GuideArticleShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <CustomerChrome>
       <ReadingProgress label={`تقدّم قراءة ${shortTitle}`} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-10">
@@ -131,11 +129,7 @@ export function GuideArticleShell({
                   <span className="text-sm font-bold">جاهز للتنفيذ؟</span>
                 </div>
                 <p className="text-xs leading-[1.7] text-muted-foreground">
-                  اشحن رصيدك أو استخرج رابط{" "}
-                  <span dir="ltr" className="font-mono font-semibold">
-                    Export Profile
-                  </span>{" "}
-                  مباشرة من بوابة العميل.
+                  اشحن رصيدك أو استخرج ملف الكونفج مباشرة من بوابة العميل.
                 </p>
                 <div className="flex flex-col gap-2">
                   <Button asChild variant="interactive" className="w-full">
@@ -158,8 +152,6 @@ export function GuideArticleShell({
           </aside>
         </div>
       </main>
-
-      <SiteFooter />
-    </div>
+    </CustomerChrome>
   );
 }

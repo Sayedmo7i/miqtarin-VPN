@@ -151,7 +151,8 @@ function IosGuidance() {
   return (
     <div className="flex flex-col gap-4">
       <p className="m-0 max-w-[68ch] text-base leading-relaxed text-foreground">
-        مُقْتَرِن لا يوزّع تطبيق VPN على iOS. ثبّت v2raytun أو Streisand من App Store، ثم صدّر الملف من بوابة العميل.
+        مُقْتَرِن لا يوزّع تطبيق على آيفون. ثبّت v2raytun أو Streisand من App Store، ثم خد ملف
+        الكونفج من بوابة العميل واستورده في التطبيق.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {IOS_APP_STORE.map((client) => (
@@ -167,7 +168,7 @@ function IosGuidance() {
         ))}
         <a className="mq-tactile-download" href={PORTAL_EXPORT_HREF}>
           <KeyRound aria-hidden size={24} strokeWidth={1.75} />
-          <span>الانتقال إلى تصدير الملف في بوابة العميل</span>
+          <span>افتح الكونفج من بوابة العميل</span>
         </a>
       </div>
     </div>
@@ -188,7 +189,8 @@ export function DownloadCenter({
           مركز تحميل مُقْتَرِن
         </h1>
         <p className="m-0 text-base leading-relaxed text-muted-foreground">
-          أحدث ملف منشور لكل جهاز، مع بصمة SHA-256 وأمر التحقق. الروابط غير HTTPS لا تُعرض.
+          أحدث ملف منشور لأندرويد وويندوز، مع بصمة التحقق وأمر الفحص. لآيفون: ملف كونفج من
+          البوابة. الروابط غير HTTPS لا تُعرض.
         </p>
       </div>
 

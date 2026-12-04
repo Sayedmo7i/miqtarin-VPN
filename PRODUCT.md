@@ -32,8 +32,8 @@ Visitor lands on `vpn.muqtaren.com/`, compares Packages, downloads Android/Windo
 
 - Landing surface mode: Persuade (`/`). Dual primary actions confirmed for redesign: **download the app** and **subscribe / buy a Package**.
 - Preserve product facts: VLESS Reality, EGP payments (Vodafone Cash / InstaPay), Package fields from API, Export Profile for iOS, SHA-256 on releases when published.
-- Visual composition of `/` may be replaced entirely; section order may change. Do not roll the new look to other routes until the landing design is explicitly approved.
-- Delivery for this redesign: throwaway multi-variant prototypes first; production implementation in `apps/web` only after a chosen direction is locked.
+- Landing design on `/` is approved for rollout to the rest of the customer site (`docs/specs/rollout-landing-design-customer-site.md`, issue #55). Admin host stays out of scope.
+- Customer UI copy prefers كونفج for Export Profile delivery; internal glossary/API terms unchanged.
 - Brand house: MUQTAREN Digital Solutions / مُقْتَرِن للحلول الرقمية (`brand: muqtaren`). RTL-first. Lucide icons only. No invented palette hex outside brand DESIGN tokens.
 
 ## Brand Commitments
@@ -56,7 +56,7 @@ Visitor lands on `vpn.muqtaren.com/`, compares Packages, downloads Android/Windo
 1. Dual door on first viewport: download and subscribe are co-primary, not buried secondary links.
 2. Prove the mechanism (managed connect / Export Profile) instead of generic VPN hype.
 3. Egypt-local economics stay visible: EGP, Vodafone Cash, InstaPay.
-4. Approval gate: landing redesign stays isolated until the owner adopts it elsewhere.
+4. Approval gate: landing design is approved for customer-site rollout; keep Admin separate.
 5. Brand tokens and RTL accessibility are non-negotiable; library patterns must be re-themed, not dropped in raw.
 
 ## Accessibility & Inclusion

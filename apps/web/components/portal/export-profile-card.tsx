@@ -115,9 +115,9 @@ export function ExportProfileCard({
             <KeyRound size={20} strokeWidth={1.75} />
           </span>
           <div>
-            <CardTitle>ملف التصدير (Export Profile)</CardTitle>
+            <CardTitle>ملف الكونفج</CardTitle>
             <p className="text-xs text-muted-foreground">
-              رابط VLESS الجاهز للاستيراد على iOS والتطبيقات الداعمة
+              رابط جاهز للاستيراد على آيفون والتطبيقات الداعمة
             </p>
           </div>
         </div>
@@ -127,11 +127,11 @@ export function ExportProfileCard({
         {!hasActiveEntitlement || (!loading && !uri && errorMessage) ? (
           <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
             <p className="font-bold text-foreground">
-              يتوفر رابط Export Profile بمجرد تفعيل باقة
+              الكونفج يظهر بعد تفعيل باقة
             </p>
             <p>
               {errorMessage ??
-                "اشترِ أي باقة من المتجر ليتم إنشاء رابط VLESS ورمز QR الخاص بحسابك فوراً."}
+                "اشترِ أي باقة من المتجر عشان يتجهز الكونفج ورمز QR لحسابك."}
             </p>
           </div>
         ) : loading && !uri ? (
@@ -141,7 +141,7 @@ export function ExportProfileCard({
             <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/50 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted-foreground">
-                  رابط الاتصال (VLESS URI)
+                  رابط الكونفج
                 </span>
                 <button
                   type="button"
@@ -185,7 +185,7 @@ export function ExportProfileCard({
                 ) : (
                   <Copy size={18} strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{copied ? "تم النسخ" : "نسخ رابط VLESS"}</span>
+                <span>{copied ? "تم النسخ" : "نسخ الكونفج"}</span>
               </Button>
 
               <Button
@@ -200,7 +200,7 @@ export function ExportProfileCard({
               </Button>
 
               <span className="sr-only" aria-live="polite">
-                {copied ? "تم نسخ رابط VLESS إلى الحافظة" : ""}
+                {copied ? "تم نسخ الكونفج إلى الحافظة" : ""}
               </span>
             </div>
 
@@ -242,7 +242,7 @@ export function ExportProfileCard({
         <Dialog open={qrOpen} onOpenChange={setQrOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>رمز QR لملف التصدير</DialogTitle>
+              <DialogTitle>رمز QR للكونفج</DialogTitle>
               <DialogDescription>
                 امسح الرمز عبر v2raytun أو Streisand أو v2rayNG لإضافة الاتصال مباشرة.
               </DialogDescription>
@@ -255,7 +255,7 @@ export function ExportProfileCard({
                     src={qrDataUrl}
                     width={240}
                     height={240}
-                    alt="رمز QR لملف VLESS"
+                    alt="رمز QR لملف الكونفج"
                     className="block size-60"
                   />
                 </div>
@@ -276,7 +276,7 @@ export function ExportProfileCard({
                 ) : (
                   <Copy size={18} strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{copied ? "تم النسخ" : "نسخ رابط VLESS"}</span>
+                <span>{copied ? "تم النسخ" : "نسخ الكونفج"}</span>
               </Button>
             </div>
           </DialogContent>
