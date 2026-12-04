@@ -6,7 +6,8 @@ import { useReducedMotionFlag } from "@/components/motion/use-reduced-motion";
 const CHAPTERS = ["opening", "morph", "signal", "packages", "download", "closing"] as const;
 type CinemaChapter = (typeof CHAPTERS)[number];
 
-const PIN_VIEWPORTS = { opening: 0.7, morph: 1.1, signal: 1.3 } as const;
+/** Short pins only where scrub tells a story. Opening uses normal scroll. */
+const PIN_VIEWPORTS = { morph: 0.35, signal: 0.4 } as const;
 
 const RING_LENGTH = 2 * Math.PI * 52;
 
@@ -26,10 +27,9 @@ export function useCinemaScroll() {
     let teardown: (() => void) | null = null;
 
     void (async () => {
-      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
         import("gsap"),
         import("gsap/ScrollTrigger"),
-        import("lenis"),
       ]);
       if (cancelled) return;
 
@@ -56,27 +56,27 @@ export function useCinemaScroll() {
             .timeline({ defaults: { ease: "power3.out" } })
             .to("[data-word]", {
               clipPath: "inset(0 0 0 0%)",
-              duration: 0.5,
-              stagger: 0.1,
+              duration: 0.28,
+              stagger: 0.05,
               ease: "power4.out",
             })
             .from(
               ".opening__sub, .opening__cta, .opening__facts",
-              { y: 16, opacity: 0, duration: 0.4, stagger: 0.08 },
-              "-=0.25",
+              { y: 10, opacity: 0, duration: 0.28, stagger: 0.05 },
+              "-=0.15",
             );
 
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: chapter("opening"),
-                start: "top top",
-                end: pinLength("opening"),
-                pin: true,
-                scrub: 0.5,
-              },
-            })
-            .to(".opening__hero", { y: -48, opacity: 0.35, ease: "none" });
+          gsap.to(".opening__hero", {
+            y: -24,
+            opacity: 0.55,
+            ease: "none",
+            scrollTrigger: {
+              trigger: chapter("opening"),
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
 
           const gains = Array.from(root.querySelectorAll("[data-gain]"));
           gsap
@@ -86,13 +86,13 @@ export function useCinemaScroll() {
                 start: "top top",
                 end: pinLength("morph"),
                 pin: "#morph-pin",
-                scrub: 0.5,
+                scrub: true,
                 anticipatePin: 1,
                 onUpdate: (self) => lightUp(gains, self.progress),
               },
             })
-            .fromTo("#morph-before", { opacity: 1 }, { opacity: 0.45, ease: "none" }, 0)
-            .fromTo("#morph-after", { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, ease: "none" }, 0);
+            .fromTo("#morph-before", { opacity: 1 }, { opacity: 0.5, ease: "none" }, 0)
+            .fromTo("#morph-after", { opacity: 0.55, y: 8 }, { opacity: 1, y: 0, ease: "none" }, 0);
 
           const steps = Array.from(root.querySelectorAll(".tide-step"));
           gsap
@@ -102,28 +102,28 @@ export function useCinemaScroll() {
                 start: "top top",
                 end: pinLength("signal"),
                 pin: "#signal-pin",
-                scrub: 0.5,
+                scrub: true,
                 onUpdate: (self) => lightUp(steps, self.progress),
               },
             })
             .fromTo("#signal-fill", { scaleY: 0 }, { scaleY: 1, ease: "none" });
 
           gsap.from(".pay-strip__mark", {
-            y: 16,
+            y: 10,
             opacity: 0,
-            duration: 0.4,
-            stagger: 0.1,
+            duration: 0.28,
+            stagger: 0.06,
             ease: "power3.out",
-            scrollTrigger: { trigger: chapter("signal"), start: "top 70%", once: true },
+            scrollTrigger: { trigger: chapter("signal"), start: "top 75%", once: true },
           });
 
           gsap.from(".plan-card", {
-            y: 24,
+            y: 14,
             opacity: 0,
-            duration: 0.45,
-            stagger: 0.08,
+            duration: 0.3,
+            stagger: 0.05,
             ease: "power3.out",
-            scrollTrigger: { trigger: chapter("packages"), start: "top 70%", once: true },
+            scrollTrigger: { trigger: chapter("packages"), start: "top 75%", once: true },
           });
 
           gsap.fromTo(
@@ -134,9 +134,9 @@ export function useCinemaScroll() {
               ease: "none",
               scrollTrigger: {
                 trigger: chapter("download"),
-                start: "top 75%",
-                end: "center center",
-                scrub: 0.6,
+                start: "top 80%",
+                end: "top 35%",
+                scrub: true,
               },
             },
           );
@@ -154,21 +154,7 @@ export function useCinemaScroll() {
         }
       }, root);
 
-      let stopLenis = () => {};
-      if (!reduced) {
-        const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-        lenis.on("scroll", ScrollTrigger.update);
-        const tick = (time: number) => lenis.raf(time * 1000);
-        gsap.ticker.add(tick);
-        gsap.ticker.lagSmoothing(0);
-        stopLenis = () => {
-          gsap.ticker.remove(tick);
-          lenis.destroy();
-        };
-      }
-
       teardown = () => {
-        stopLenis();
         ctx.revert();
         delete root.dataset.motion;
         delete root.dataset.activeChapter;
@@ -200,7 +186,7 @@ export function useCinemaSpotlight(panelRef: React.RefObject<HTMLElement | null>
       spot.style.left = `${e.clientX - r.left}px`;
       spot.style.top = `${e.clientY - r.top}px`;
     };
-    panel.addEventListener("pointermove", onMove);
+    panel.addEventListener("pointermove", onMove, { passive: true });
     return () => panel.removeEventListener("pointermove", onMove);
   }, [panelRef, reduced]);
 }

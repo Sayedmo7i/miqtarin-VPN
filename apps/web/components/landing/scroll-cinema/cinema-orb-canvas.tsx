@@ -16,17 +16,18 @@ export function CinemaOrbCanvas() {
     if (!ctx) return;
 
     let raf = 0;
-    const orbs = Array.from({ length: 48 }, () => ({
+    let frameSkip = 0;
+    const orbs = Array.from({ length: 14 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      r: 1 + Math.random() * 2.5,
-      vx: (Math.random() - 0.5) * 0.0004,
-      vy: (Math.random() - 0.5) * 0.0004,
-      a: 0.15 + Math.random() * 0.35,
+      r: 1 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.00025,
+      vy: (Math.random() - 0.5) * 0.00025,
+      a: 0.12 + Math.random() * 0.22,
     }));
 
     const resize = () => {
-      const dpr = window.devicePixelRatio;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
@@ -35,6 +36,10 @@ export function CinemaOrbCanvas() {
     };
 
     const frame = () => {
+      raf = requestAnimationFrame(frame);
+      frameSkip = (frameSkip + 1) % 2;
+      if (frameSkip !== 0) return;
+
       const W = window.innerWidth;
       const H = window.innerHeight;
       ctx.clearRect(0, 0, W, H);
@@ -45,15 +50,14 @@ export function CinemaOrbCanvas() {
         if (o.y < 0 || o.y > 1) o.vy *= -1;
         const px = o.x * W;
         const py = o.y * H;
-        const g = ctx.createRadialGradient(px, py, 0, px, py, o.r * 12);
+        const g = ctx.createRadialGradient(px, py, 0, px, py, o.r * 10);
         g.addColorStop(0, `rgba(34, 197, 94, ${o.a})`);
         g.addColorStop(1, "rgba(34, 197, 94, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, py, o.r * 12, 0, Math.PI * 2);
+        ctx.arc(px, py, o.r * 10, 0, Math.PI * 2);
         ctx.fill();
       }
-      raf = requestAnimationFrame(frame);
     };
 
     resize();

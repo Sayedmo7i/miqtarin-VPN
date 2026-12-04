@@ -59,12 +59,6 @@
 - **Source:** [greensock/GSAP](https://github.com/greensock/GSAP) via npm `gsap`.
 - **License:** [Standard GreenSock License](https://gsap.com/community/standard-license/) for the free core + ScrollTrigger used here (no Club plugins).
 
-## Lenis (`lenis`)
-
-- **Use:** Smooth wheel scrolling paired with ScrollTrigger on the public landing.
-- **Source:** [darkroomengineering/lenis](https://github.com/darkroomengineering/lenis).
-- **License:** [MIT License](https://github.com/darkroomengineering/lenis/blob/main/LICENSE).
-
 ## UI Moments (Pattern Adaptations)
 
 - **Use:** Accessible micro-interaction patterns adapted for `InkSwitch`, `LeafTabs`, `HoldToConfirm` (`Hold to Confirm`), `StepTrack` (`Step Track`), and `TideProgress` (`Tide Progress`) in `apps/web/components/motion/*`, the download ring and copy button in `apps/web/components/download/*`, and the `/packages` `OdometerStepper` and `PlanPicker` in `apps/web/components/packages/*`.
