@@ -1,0 +1,1 @@
+export { ScrollCinemaLanding } from "@/components/landing/scroll-cinema/scroll-cinema-landing";
