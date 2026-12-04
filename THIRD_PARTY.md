@@ -72,6 +72,12 @@
 - **License:** [MIT License](https://opensource.org/license/mit).
 - **Notes:** Re-themed locally to `--mq-*` CSS variables with RTL logical CSS, GPU-only `opacity`/`transform` motion (`scaleX` + `origin-left rtl:origin-right`), and `prefers-reduced-motion` support.
 
+## Payment method marks (فودافون كاش · إنستاباي)
+
+- **Use:** Payment method strip on the public landing (`apps/web/public/assets/payments/vodafone-cash.svg`, `apps/web/public/assets/payments/instapay.svg`).
+- **Source:** Drawn for MUQTAREN. The glyphs are Lucide `wallet` and `zap` ([ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE)). The Arabic names are Tajawal Bold outlines converted to paths with [opentype.js](https://github.com/opentypejs/opentype.js) ([SIL Open Font License 1.1](https://scripts.sil.org/OFL) for the font), so the marks render the same without the webfont.
+- **Notes:** These are identification badges in MUQTAREN colors, not the official Vodafone Cash or InstaPay logos. Both names are trademarks of their owners. Vendored locally, no runtime CDN.
+
 ## React Bits (Decrypted Text)
 
 - **Use:** Local hash reveal in `apps/web/components/download/decrypted-text.tsx`. The checksum is shown in full when `prefers-reduced-motion` is set.
