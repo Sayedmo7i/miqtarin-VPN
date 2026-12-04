@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | مُقْتَرِن VPN",
   },
   description:
-    "منصة مُقْتَرِن VPN: حماية مشفرة ببروتوكول VLESS Reality، إدارة ذكية للباقات والمحفظة بالجنيه المصري، وتطبيقات أصلية لـ Android وWindows مع دعم ملفات التصدير لـ iOS.",
+    "منصة مُقْتَرِن VPN: اتصال مشفّر بضغطة واحدة، باقات ورصيد بالجنيه المصري، وتطبيقات أندرويد وويندوز مع ملف كونفج لآيفون.",
   openGraph: {
     type: "website",
     locale: "ar_EG",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "مُقْتَرِن VPN",
     title: "مُقْتَرِن VPN | اتصال آمن ومشفر",
     description:
-      "اتصال مشفر ببروتوكول VLESS Reality، شحن فوري بالجنيه المصري عبر فودافون كاش وإنستاباي، وتطبيقات رسمية لـ Android وWindows وiOS.",
+      "اتصال مشفّر بضغطة واحدة، شحن بالجنيه المصري عبر فودافون كاش وإنستاباي، وتطبيقات رسمية لأندرويد وويندوز مع ملف كونفج لآيفون.",
     images: [
       {
         url: "/assets/brand/logo-horizontal.png",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "مُقْتَرِن VPN | اتصال آمن ومشفر",
     description:
-      "اتصال مشفر ببروتوكول VLESS Reality مع شحن فودافون كاش وإنستاباي وملفات Export Profile.",
+      "اتصال مشفّر بضغطة واحدة مع شحن فودافون كاش وإنستاباي وملف كونفج لآيفون.",
     images: ["/assets/brand/logo-horizontal.png"],
   },
   icons: {

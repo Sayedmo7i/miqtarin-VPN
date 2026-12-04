@@ -3,240 +3,184 @@
 import * as React from "react";
 import { useReducedMotionFlag } from "@/components/motion/use-reduced-motion";
 
-const CINEMA = {
-  chapters: {
-    opening: "#chapter-opening",
-    morph: "#chapter-morph",
-    signal: "#chapter-signal",
-    packages: "#chapter-packages",
-    download: "#chapter-download",
-    closing: "#chapter-closing",
-  },
-  pins: {
-    morph: "#morph-pin",
-    signal: "#signal-pin",
-    packages: "#packages-pin",
-    closing: "#closing-pin",
-  },
-  motion: {
-    focalEntranceMs: 650,
-    scrubMorph: 1.4,
-    scrubSignal: 1.8,
-    scrubPackages: 1.2,
-  },
-} as const;
+const CHAPTERS = ["opening", "morph", "signal", "packages", "download", "closing"] as const;
+type CinemaChapter = (typeof CHAPTERS)[number];
 
-export function useCinemaScroll(enabled: boolean) {
+const PIN_VIEWPORTS = { opening: 0.7, morph: 1.1, signal: 1.3 } as const;
+
+const RING_LENGTH = 2 * Math.PI * 52;
+
+function lightUp(items: readonly Element[], progress: number) {
+  items.forEach((item, i) => item.classList.toggle("is-lit", progress >= i / items.length));
+}
+
+export function useCinemaScroll() {
   const reduced = useReducedMotionFlag();
   const rootRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    if (!enabled) return;
     const root = rootRef.current;
     if (!root) return;
 
-    let killed = false;
-    const cleanups: Array<() => void> = [];
+    let cancelled = false;
+    let teardown: (() => void) | null = null;
 
     void (async () => {
-      const [{ gsap }, { ScrollTrigger }, LenisMod] = await Promise.all([
+      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
         import("gsap"),
         import("gsap/ScrollTrigger"),
         import("lenis"),
       ]);
-      if (killed) return;
+      if (cancelled) return;
 
       gsap.registerPlugin(ScrollTrigger);
+      const chapter = (name: CinemaChapter) => root.querySelector(`#chapter-${name}`);
+      const pinLength = (name: keyof typeof PIN_VIEWPORTS) =>
+        `+=${Math.round(window.innerHeight * PIN_VIEWPORTS[name])}`;
 
-      const progressBar = root.querySelector<HTMLElement>("#scroll-progress");
-      const stProgress = ScrollTrigger.create({
-        trigger: root,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          if (progressBar) progressBar.style.width = `${self.progress * 100}%`;
-        },
-      });
-      cleanups.push(() => stProgress.kill());
-
-      const logo = root.querySelector<HTMLElement>("#opening-logo");
-      const words = gsap.utils.toArray<HTMLElement>(root.querySelectorAll("[data-word]"));
-
-      if (!reduced && logo) {
-        const entrance = gsap.timeline({ defaults: { ease: "power3.out" } });
-        entrance
-          .fromTo(
-            logo,
-            { scale: 0.6, opacity: 0, filter: "blur(8px)" },
-            {
-              scale: 1,
-              opacity: 1,
-              filter: "blur(0px)",
-              duration: CINEMA.motion.focalEntranceMs / 1000,
-            },
-          )
-          .to(
-            words,
-            {
-              clipPath: "inset(0 0% 0 0)",
-              duration: 0.55,
-              stagger: 0.12,
-              ease: "power4.out",
-            },
-            "-=0.35",
-          )
-          .from(
-            root.querySelectorAll(".opening__sub, .opening__cta"),
-            { y: 24, opacity: 0, duration: 0.5, stagger: 0.1 },
-            "-=0.2",
-          );
-      } else {
-        if (logo) gsap.set(logo, { scale: 1, opacity: 1 });
-        gsap.set(words, { clipPath: "inset(0 0% 0 0)" });
-      }
-
-      if (!reduced) {
-        const stOpening = ScrollTrigger.create({
-          trigger: CINEMA.chapters.opening,
+      const ctx = gsap.context(() => {
+        const bar = root.querySelector<HTMLElement>("#scroll-progress");
+        ScrollTrigger.create({
+          trigger: root,
           start: "top top",
-          end: "+=85%",
-          pin: true,
-          scrub: 0.85,
+          end: "bottom bottom",
           onUpdate: (self) => {
-            const p = self.progress;
-            if (logo) {
-              gsap.to(logo, {
-                scale: 1 - p * 0.12,
-                opacity: 1 - p * 0.35,
-                duration: 0.15,
-                overwrite: true,
-              });
-            }
-            gsap.to(root.querySelector(".opening__hero"), {
-              y: -p * 48,
-              opacity: 1 - p * 0.6,
-              duration: 0.15,
-              overwrite: true,
-            });
+            if (bar) bar.style.width = `${self.progress * 100}%`;
           },
         });
-        cleanups.push(() => stOpening.kill());
-      }
 
-      const before = root.querySelector("#morph-before");
-      const after = root.querySelector("#morph-after");
-      const stMorph = ScrollTrigger.create({
-        trigger: CINEMA.chapters.morph,
-        start: "top top",
-        end: `+=${Math.round(window.innerHeight * CINEMA.motion.scrubMorph)}`,
-        pin: CINEMA.pins.morph,
-        scrub: reduced ? false : 0.6,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          if (reduced || !before || !after) return;
-          const p = self.progress;
-          gsap.to(before, {
-            opacity: 1 - p,
-            scale: 1 - p * 0.08,
-            filter: `blur(${p * 4}px)`,
-            duration: 0.1,
-            overwrite: true,
+        if (!reduced) {
+          root.dataset.motion = "on";
+
+          gsap
+            .timeline({ defaults: { ease: "power3.out" } })
+            .to("[data-word]", {
+              clipPath: "inset(0 0 0 0%)",
+              duration: 0.5,
+              stagger: 0.1,
+              ease: "power4.out",
+            })
+            .from(
+              ".opening__sub, .opening__cta, .opening__facts",
+              { y: 16, opacity: 0, duration: 0.4, stagger: 0.08 },
+              "-=0.25",
+            );
+
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: chapter("opening"),
+                start: "top top",
+                end: pinLength("opening"),
+                pin: true,
+                scrub: 0.5,
+              },
+            })
+            .to(".opening__hero", { y: -48, opacity: 0.35, ease: "none" });
+
+          const gains = Array.from(root.querySelectorAll("[data-gain]"));
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: chapter("morph"),
+                start: "top top",
+                end: pinLength("morph"),
+                pin: "#morph-pin",
+                scrub: 0.5,
+                anticipatePin: 1,
+                onUpdate: (self) => lightUp(gains, self.progress),
+              },
+            })
+            .fromTo("#morph-before", { opacity: 1 }, { opacity: 0.45, ease: "none" }, 0)
+            .fromTo("#morph-after", { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, ease: "none" }, 0);
+
+          const steps = Array.from(root.querySelectorAll(".tide-step"));
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: chapter("signal"),
+                start: "top top",
+                end: pinLength("signal"),
+                pin: "#signal-pin",
+                scrub: 0.5,
+                onUpdate: (self) => lightUp(steps, self.progress),
+              },
+            })
+            .fromTo("#signal-fill", { scaleY: 0 }, { scaleY: 1, ease: "none" });
+
+          gsap.from(".pay-strip__mark", {
+            y: 16,
+            opacity: 0,
+            duration: 0.4,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: { trigger: chapter("signal"), start: "top 70%", once: true },
           });
-          gsap.to(after, {
-            opacity: 0.2 + p * 0.8,
-            scale: 0.96 + p * 0.06,
-            filter: `blur(${Math.max(0, 2 - p * 2)}px)`,
-            duration: 0.1,
-            overwrite: true,
+
+          gsap.from(".plan-card", {
+            y: 24,
+            opacity: 0,
+            duration: 0.45,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: { trigger: chapter("packages"), start: "top 70%", once: true },
           });
-        },
-      });
-      cleanups.push(() => stMorph.kill());
 
-      const pathDraw = root.querySelector<SVGPathElement>("#signal-path-draw");
-      const steps = gsap.utils.toArray<HTMLElement>(root.querySelectorAll(".tide-step"));
-      const pathLen = 360;
-      const stSignal = ScrollTrigger.create({
-        trigger: CINEMA.chapters.signal,
-        start: "top top",
-        end: `+=${Math.round(window.innerHeight * CINEMA.motion.scrubSignal)}`,
-        pin: CINEMA.pins.signal,
-        scrub: reduced ? false : 0.5,
-        onUpdate: (self) => {
-          const p = self.progress;
-          if (pathDraw) pathDraw.style.strokeDashoffset = String(pathLen * (1 - p));
-          steps.forEach((step, i) => {
-            const threshold = (i + 0.5) / steps.length;
-            step.classList.toggle("is-lit", p >= threshold - 0.15);
+          gsap.fromTo(
+            ".dl-card--ready .dl-ring__arc",
+            { strokeDashoffset: RING_LENGTH },
+            {
+              strokeDashoffset: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: chapter("download"),
+                start: "top 75%",
+                end: "center center",
+                scrub: 0.6,
+              },
+            },
+          );
+        }
+
+        for (const name of CHAPTERS) {
+          ScrollTrigger.create({
+            trigger: chapter(name),
+            start: "top center",
+            end: "bottom center",
+            onToggle: (self) => {
+              if (self.isActive) root.dataset.activeChapter = name;
+            },
           });
-        },
-      });
-      cleanups.push(() => stSignal.kill());
+        }
+      }, root);
 
-      const stPackages = ScrollTrigger.create({
-        trigger: CINEMA.chapters.packages,
-        start: "top center",
-        end: `+=${Math.round(window.innerHeight * CINEMA.motion.scrubPackages)}`,
-        pin: CINEMA.pins.packages,
-        scrub: reduced ? false : 0.4,
-        onEnter: () => {
-          root.querySelector(".border-beam")?.classList.add("is-active");
-        },
-      });
-      cleanups.push(() => stPackages.kill());
-
-      const dlArcs = root.querySelectorAll<SVGCircleElement>(
-        ".dl-ring__arc:not(.dl-ring__arc--full)",
-      );
-      const stDownload = ScrollTrigger.create({
-        trigger: CINEMA.chapters.download,
-        start: "top 75%",
-        end: "bottom 40%",
-        scrub: reduced ? false : 0.8,
-        onUpdate: (self) => {
-          const offset = 326.7 * (1 - self.progress * 0.65);
-          dlArcs.forEach((arc) => {
-            arc.style.strokeDashoffset = String(offset);
-          });
-        },
-      });
-      cleanups.push(() => stDownload.kill());
-
-      const stClosing = ScrollTrigger.create({
-        trigger: CINEMA.chapters.closing,
-        start: "top bottom",
-        end: "bottom bottom",
-        pin: CINEMA.pins.closing,
-        pinSpacing: false,
-      });
-      cleanups.push(() => stClosing.kill());
-
+      let stopLenis = () => {};
       if (!reduced) {
-        const Lenis = LenisMod.default;
-        const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+        const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
         lenis.on("scroll", ScrollTrigger.update);
         const tick = (time: number) => lenis.raf(time * 1000);
         gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
-        cleanups.push(() => {
+        stopLenis = () => {
           gsap.ticker.remove(tick);
           lenis.destroy();
-        });
+        };
       }
 
+      teardown = () => {
+        stopLenis();
+        ctx.revert();
+        delete root.dataset.motion;
+        delete root.dataset.activeChapter;
+      };
       ScrollTrigger.refresh();
     })();
 
     return () => {
-      killed = true;
-      cleanups.forEach((fn) => fn());
-      void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-        ScrollTrigger.getAll().forEach((t) => {
-          if (t.trigger === root || root.contains(t.trigger as Node)) t.kill();
-        });
-      });
+      cancelled = true;
+      teardown?.();
     };
-  }, [enabled, reduced]);
+  }, [reduced]);
 
   return rootRef;
 }
