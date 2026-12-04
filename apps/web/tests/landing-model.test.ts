@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLandingCatalog, formatLandingEgp } from "@/components/landing/catalog-view";
+import { AR_DAYS, AR_DEVICES, arCount } from "@/components/landing/scroll-cinema/ar-digits";
 import {
   beamMode,
   phaseAfterConnect,
@@ -47,6 +48,17 @@ describe("tunnel phase", () => {
     expect(phaseAfterDisconnect()).toBe("disconnected");
     expect(switchChecked("disconnected")).toBe(false);
     expect(phaseLabel("disconnected")).toBe("غير متصل");
+  });
+});
+
+describe("arabic counts", () => {
+  it("agrees the noun with the number", () => {
+    expect(arCount(1, AR_DEVICES)).toBe("جهاز واحد");
+    expect(arCount(2, AR_DEVICES)).toBe("جهازان");
+    expect(arCount(5, AR_DEVICES)).toBe("٥ أجهزة");
+    expect(arCount(30, AR_DAYS)).toBe("٣٠ يومًا");
+    expect(arCount(90, AR_DAYS)).toBe("٩٠ يومًا");
+    expect(arCount(100, AR_DAYS)).toBe("١٠٠ يوم");
   });
 });
 
