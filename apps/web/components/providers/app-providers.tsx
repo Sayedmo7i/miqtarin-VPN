@@ -41,7 +41,7 @@ export interface AppProvidersProps {
 
 export function AppProviders({
   children,
-  initialTheme = "light",
+  initialTheme = "dark",
 }: AppProvidersProps) {
   const [theme, setThemeState] = React.useState<ThemeMode>(initialTheme);
 

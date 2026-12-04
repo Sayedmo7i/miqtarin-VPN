@@ -55,7 +55,7 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get("mq_theme")?.value;
-  const initialTheme: ThemeMode = themeCookie === "dark" ? "dark" : "light";
+  const initialTheme: ThemeMode = themeCookie === "light" ? "light" : "dark";
 
   return (
     <html
