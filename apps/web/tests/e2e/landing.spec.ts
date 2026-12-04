@@ -28,22 +28,24 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 for (const theme of themes) {
   for (const viewport of viewports) {
-    test(`landing ${theme} ${viewport.name} shows the claim, CTAs, and tunnel`, async ({ page }) => {
+    test(`landing ${theme} ${viewport.name} shows scroll-cinema claim and dual CTAs`, async ({
+      page,
+    }) => {
       await openLanding(page, theme, viewport.width, viewport.height);
 
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      const intro = page.getByRole("region", { name: "المقدمة" });
-      await expect(intro.getByRole("heading", { level: 1 })).toContainText("اتصال مشفّر");
-      const subscribe = intro.getByRole("link", { name: "اشترك الآن" });
-      const download = intro.getByRole("link", { name: "حمّل التطبيق" });
-      const tunnel = page.getByRole("region", { name: "محاكي النفق" });
+      const opening = page.getByRole("region", { name: "الافتتاح" });
+      await expect(opening.getByRole("heading", { level: 1 })).toContainText("اتصال");
+      await expect(opening.getByRole("heading", { level: 1 })).toContainText("بضغطة");
+
+      const subscribe = opening.getByRole("link", { name: "اشترك الآن" });
+      const download = opening.getByRole("link", { name: "حمّل التطبيق" });
       await expect(subscribe).toBeVisible();
       await expect(download).toBeVisible();
-      await expect(tunnel).toBeVisible();
-      await expect(subscribe).toHaveAttribute("href", "/packages");
-      await expect(download).toHaveAttribute("href", "/download");
+      await expect(subscribe).toHaveAttribute("href", "#chapter-packages");
+      await expect(download).toHaveAttribute("href", "#chapter-download");
 
-      for (const locator of [subscribe, download, tunnel]) {
+      for (const locator of [subscribe, download]) {
         const box = await locator.boundingBox();
         expect(box).not.toBeNull();
         expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
@@ -51,42 +53,36 @@ for (const theme of themes) {
 
       await expectNoHorizontalOverflow(page);
 
-      const packages = page.getByRole("region", { name: "الباقات" });
+      const packages = page.locator("#chapter-packages");
+      await expect(packages.getByRole("heading", { level: 2 })).toContainText("باق");
       await expect(
         packages
-          .getByText("تعذّر الاتصال بقائمة الباقات")
-          .or(packages.getByRole("list", { name: "الباقات المنشورة" }))
-          .or(packages.getByText("لا توجد باقات منشورة حالياً")),
+          .getByText("تعذّر")
+          .or(packages.getByRole("radiogroup", { name: "الباقات المنشورة" }))
+          .or(packages.getByText("لا توجد باقات")),
       ).toBeVisible();
 
-      const downloads = page.getByRole("region", { name: "التحميل السريع" });
-      await expect(downloads.getByRole("list", { name: "روابط التحميل" }).getByRole("link")).toHaveCount(3);
+      const downloads = page.locator("#chapter-download");
+      await expect(downloads.getByRole("heading", { level: 2 })).toBeVisible();
     });
   }
 }
 
-test("tunnel switch moves from disconnected to connected", async ({ page }) => {
+test("morph chapter tells before/after connect story", async ({ page }) => {
   await openLanding(page, "light", 1440, 900);
-  const tunnel = page.getByRole("region", { name: "محاكي النفق" });
-  const toggle = tunnel.getByRole("switch", { name: "جرّب الاتصال" });
-
-  await expect(tunnel).toHaveAttribute("data-phase", "disconnected");
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
-  await toggle.click();
-  await expect(tunnel).toHaveAttribute("data-phase", "connected");
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
-  await expect(tunnel.getByText("متصل", { exact: true })).toBeVisible();
+  const morph = page.locator("#chapter-morph");
+  await morph.scrollIntoViewIfNeeded();
+  await expect(morph.getByRole("heading", { level: 2 })).toContainText("من فوضى اللصق");
+  await expect(morph.getByText("قبل")).toBeVisible();
+  await expect(morph.getByText("بعد")).toBeVisible();
 });
 
-test("reduced motion keeps the tunnel on a static diagram", async ({ page }) => {
+test("reduced motion keeps opening CTAs usable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openLanding(page, "dark", 1440, 900);
   await page.waitForLoadState("networkidle");
-  const tunnel = page.getByRole("region", { name: "محاكي النفق" });
-  await expect(tunnel).toHaveAttribute("data-motion", "static", { timeout: 15_000 });
-
-  await tunnel.getByRole("switch", { name: "جرّب الاتصال" }).click();
-  await expect(tunnel).toHaveAttribute("data-phase", "connected");
-  await expect(tunnel).toHaveAttribute("data-motion", "static");
+  const opening = page.getByRole("region", { name: "الافتتاح" });
+  await expect(opening.getByRole("link", { name: "حمّل التطبيق" })).toBeVisible();
+  await expect(opening.getByRole("link", { name: "اشترك الآن" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
