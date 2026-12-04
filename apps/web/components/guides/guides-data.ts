@@ -30,7 +30,7 @@ export const DEVICE_FILTER_OPTIONS: readonly {
   { id: "Android", label: "Android", hint: "تطبيق أندرويد وVpnService" },
   { id: "Windows", label: "Windows", hint: "تطبيق ويندوز وNetMod" },
   { id: "iOS", label: "iOS", hint: "v2raytun وStreisand" },
-  { id: "NetMod", label: "NetMod", hint: "استيراد Export Profile" },
+  { id: "NetMod", label: "NetMod", hint: "استيراد الكونفج" },
 ] as const;
 
 export const GUIDES_CATALOG: readonly GuideSummary[] = [
@@ -52,16 +52,16 @@ export const GUIDES_CATALOG: readonly GuideSummary[] = [
   {
     slug: "export-profile-ios",
     href: "/guides/export-profile-ios",
-    title: "استيراد ملف التصدير (iOS / NetMod) وحدود الأجهزة المتزامنة",
-    shortTitle: "iOS وNetMod وحدود الأجهزة",
+    title: "استيراد الكونفج على آيفون وNetMod وحدود الأجهزة",
+    shortTitle: "آيفون وNetMod وحدود الأجهزة",
     description:
-      "استخرج رابط Export Profile أو رمز QR من بوابة العميل، واستورده داخل v2raytun أو Streisand أو NetMod، وافهم كيف يعمل حد الأجهزة وطابور الباقات.",
+      "استخرج ملف الكونفج أو رمز QR من بوابة العميل، واستورده داخل v2raytun أو Streisand أو NetMod، وافهم حد الأجهزة وطابور الباقات.",
     readTimeMinutes: 5,
     devices: ["iOS", "NetMod", "Android", "Windows"],
     highlights: [
-      "استيراد بضغطة واحدة أو QR عبر v2raytun / Streisand / NetMod",
-      "شرح concurrent_connection_limit وحماية الجلسة",
-      "كيف تصطف الباقة التالية في حالة queued تلقائياً",
+      "استيراد بضغطة أو QR عبر v2raytun / Streisand / NetMod",
+      "شرح حد الأجهزة المتزامنة وحماية الجلسة",
+      "كيف تصطف الباقة التالية في الطابور تلقائياً",
     ],
   },
   {
@@ -91,7 +91,7 @@ export const GUIDES_CATALOG: readonly GuideSummary[] = [
     highlights: [
       "استلام كود التحقق عبر WhatsApp OTP",
       "متى يبدأ احتساب أيام الباقة المشتراة في الطابور",
-      "نقل الباقة أو استخدام Export Profile على جهاز إضافي",
+      "استخدام الكونفج على جهاز إضافي ضمن حد الباقة",
     ],
   },
 ] as const;
@@ -119,19 +119,19 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     id: "export-profile-platforms",
     category: "devices",
     categoryLabel: "التوصيل والأجهزة",
-    question: "هل iOS له تطبيق مخصص أم أستخدم Export Profile؟",
+    question: "هل آيفون له تطبيق مخصص ولا أستخدم الكونفج؟",
     answer:
-      "أجهزة Android وWindows لها تطبيقات MUQTAREN الأصلية المرفوعة في مركز التحميل وتعمل بضغطة واحدة. أما أجهزة iPhone وiPad وكذلك تطبيق NetMod على سطح المكتب فتعتمد على رابط Export Profile أو رمز QR الذي تستخرجه مباشرة من بوابة العميل لاستيراده في v2raytun أو Streisand أو NetMod.",
+      "أندرويد وويندوز لهم تطبيق مُقْتَرِن من مركز التحميل واتصال بضغطة. آيفون وNetMod يعتمدوا على ملف الكونفج أو رمز QR من بوابة العميل، وتستورده في v2raytun أو Streisand أو NetMod.",
     relatedHref: "/guides/export-profile-ios",
-    relatedLabel: "خطوات iOS وNetMod",
+    relatedLabel: "خطوات آيفون وNetMod",
   },
   {
     id: "concurrent-devices",
     category: "devices",
     categoryLabel: "التوصيل والأجهزة",
-    question: "يعني إيه حد الأجهزة المتزامنة (concurrent_connection_limit)؟",
+    question: "يعني إيه حد الأجهزة المتزامنة؟",
     answer:
-      "كل باقة تحدد الحد الأقصى للأجهزة المتصلة في نفس اللحظة (مثلاً جهازان أو 3 أجهزة معاً). تقدر تجهز حسابك أو رابط Export Profile على أكثر من جهاز، ولكن عدد الأجهزة النشطة على النفق في الوقت نفسه لا يتجاوز حد الباقة لضمان ثبات السرعة وحماية الحساب من المشاركة العشوائية.",
+      "كل باقة تحدد أقصى عدد أجهزة متصلة في نفس اللحظة. تقدر تجهّز الحساب أو الكونفج على أكتر من جهاز، لكن الأجهزة النشطة مع بعض ما تتعدّاش حد الباقة.",
   },
   {
     id: "queued-entitlement",

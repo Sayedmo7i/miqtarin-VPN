@@ -55,7 +55,7 @@ test.describe("download center", () => {
       "href",
       "https://apps.apple.com/app/streisand/id6450534064",
     );
-    await expect(page.getByRole("link", { name: "الانتقال إلى تصدير الملف في بوابة العميل" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "افتح الكونفج من بوابة العميل" })).toHaveAttribute(
       "href",
       "/portal",
     );

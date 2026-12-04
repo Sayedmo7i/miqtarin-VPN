@@ -68,7 +68,7 @@
 
 ## Payment method marks (فودافون كاش · إنستاباي)
 
-- **Use:** Payment method strip on the public landing (`apps/web/public/assets/payments/vodafone-cash.svg`, `apps/web/public/assets/payments/instapay.svg`).
+- **Use:** Payment method strip on the public landing and the customer site footer, rendered by `apps/web/components/brand/payment-marks.tsx` (`apps/web/public/assets/payments/vodafone-cash.svg`, `apps/web/public/assets/payments/instapay.svg`).
 - **Source:** Drawn for MUQTAREN. The glyphs are Lucide `wallet` and `zap` ([ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE)). The Arabic names are Tajawal Bold outlines converted to paths with [opentype.js](https://github.com/opentypejs/opentype.js) ([SIL Open Font License 1.1](https://scripts.sil.org/OFL) for the font), so the marks render the same without the webfont.
 - **Notes:** These are identification badges in MUQTAREN colors, not the official Vodafone Cash or InstaPay logos. Both names are trademarks of their owners. Vendored locally, no runtime CDN.
 

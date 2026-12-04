@@ -1,5 +1,4 @@
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { CustomerChrome } from "@/components/layout/customer-chrome";
 
 export default function PackagesLayout({
   children,
@@ -7,10 +6,8 @@ export default function PackagesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <CustomerChrome>
       <div className="flex-1">{children}</div>
-      <SiteFooter />
-    </div>
+    </CustomerChrome>
   );
 }

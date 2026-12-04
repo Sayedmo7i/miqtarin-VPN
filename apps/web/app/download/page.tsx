@@ -3,14 +3,13 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { DownloadCenter } from "@/components/download/download-center";
 import { buildDownloadModel, EMPTY_RELEASES } from "@/components/download/model";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { CustomerChrome } from "@/components/layout/customer-chrome";
 import { fetchPublicReleases } from "@/lib/public-catalog";
 
 export const metadata: Metadata = {
   title: "مركز التحميل",
   description:
-    "تنزيل تطبيق مُقْتَرِن لـ Android وWindows، مع بصمة SHA-256، وروابط iOS إلى v2raytun وStreisand وتصدير الملف من بوابة العميل.",
+    "حمّل تطبيق مُقْتَرِن لأندرويد وويندوز مع بصمة التحقق، ولآيفون ثبّت v2raytun أو Streisand وخد ملف الكونفج من بوابة العميل.",
 };
 
 export const dynamic = "force-dynamic";
@@ -50,12 +49,10 @@ export default async function DownloadPage({
   const qrDataUrl = await qrDataUrlFor(model.apkUrl, model.showAndroidQr);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <CustomerChrome>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-10 sm:px-8">
         <DownloadCenter model={model} qrDataUrl={qrDataUrl} />
       </main>
-      <SiteFooter />
-    </div>
+    </CustomerChrome>
   );
 }

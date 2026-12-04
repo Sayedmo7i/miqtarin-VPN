@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { CustomerChrome } from "@/components/layout/customer-chrome";
 import { PortalDashboard } from "@/components/portal/portal-dashboard";
 import type { PortalUser } from "@/components/portal/types";
 import { CUSTOMER_COOKIE_NAME, decryptSession } from "@/lib/session";
@@ -10,7 +9,7 @@ import { CUSTOMER_COOKIE_NAME, decryptSession } from "@/lib/session";
 export const metadata: Metadata = {
   title: "بوابة العميل",
   description:
-    "إدارة محفظة الجنيه المصري، شحن فودافون كاش وإنستاباي، شراء الباقات، واستخراج رابط Export Profile.",
+    "إدارة محفظة الجنيه المصري، شحن فودافون كاش وإنستاباي، شراء الباقات، واستخراج ملف الكونفج.",
   robots: {
     index: false,
     follow: false,
@@ -48,15 +47,13 @@ export default async function PortalPage({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <CustomerChrome>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-10">
         <PortalDashboard
           initialUser={session.user as PortalUser}
           initialBuyPackageId={buyId}
         />
       </main>
-      <SiteFooter />
-    </div>
+    </CustomerChrome>
   );
 }

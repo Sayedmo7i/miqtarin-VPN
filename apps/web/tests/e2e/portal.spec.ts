@@ -513,11 +513,11 @@ test.describe("Customer Web Portal (/portal)", () => {
       "vless://550e8400-e29b-41d4-a716-446655440000@vpn.example.invalid:443",
     );
 
-    await page.getByRole("button", { name: "نسخ رابط VLESS" }).click();
+    await page.getByRole("button", { name: "نسخ الكونفج" }).click();
     await expect(page.getByRole("button", { name: "تم النسخ" })).toBeVisible();
 
     await page.getByRole("button", { name: "عرض رمز QR" }).click();
-    const qrImg = page.getByRole("img", { name: "رمز QR لملف VLESS" });
+    const qrImg = page.getByRole("img", { name: "رمز QR لملف الكونفج" });
     await expect(qrImg).toBeVisible();
     const qrSrc = await qrImg.getAttribute("src");
     expect(qrSrc).toMatch(/^data:image\/png;base64,/);
