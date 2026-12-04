@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLandingCatalog, formatLandingEgp } from "@/components/landing/catalog-view";
+import { AR_DAYS, AR_DEVICES, arCount } from "@/components/landing/scroll-cinema/ar-digits";
 import {
   beamMode,
   phaseAfterConnect,
@@ -50,6 +51,17 @@ describe("tunnel phase", () => {
   });
 });
 
+describe("arabic counts", () => {
+  it("agrees the noun with the number", () => {
+    expect(arCount(1, AR_DEVICES)).toBe("جهاز واحد");
+    expect(arCount(2, AR_DEVICES)).toBe("جهازان");
+    expect(arCount(5, AR_DEVICES)).toBe("٥ أجهزة");
+    expect(arCount(30, AR_DAYS)).toBe("٣٠ يومًا");
+    expect(arCount(90, AR_DAYS)).toBe("٩٠ يومًا");
+    expect(arCount(100, AR_DAYS)).toBe("١٠٠ يوم");
+  });
+});
+
 describe("landing catalog view", () => {
   it("formats prices in Egyptian pounds", () => {
     expect(formatLandingEgp(1500)).toBe("1,500 ج.م");
@@ -85,15 +97,16 @@ describe("landing catalog view", () => {
     expect(view.packages.teasers).toHaveLength(1);
     expect(view.packages.teasers[0]?.priceLabel).toBe("1,500 ج.م");
     expect(view.packages.teasers[0]?.quotaLabel).toBe("100 GB");
+    expect(view.packages.teasers[0]).toMatchObject({ durationDays: 30, connections: 2 });
     expect(view.downloads.links[0]).toMatchObject({
       platform: "android",
       href: "https://downloads.muqtaren.com/app.apk",
       external: true,
-      action: "حمّل Android",
+      action: "حمّل أندرويد",
       note: "الإصدار 1.4.0",
     });
     expect(view.downloads.links[1]?.href).toBe("/download");
-    expect(view.downloads.links[2]?.note).toBe("ملف التصدير غير منشور بعد.");
+    expect(view.downloads.links[2]?.note).toBe("ملف الكونفج غير منشور بعد.");
   });
 
   it("drops unsafe download urls and reports an offline catalog", () => {

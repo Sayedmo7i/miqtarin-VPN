@@ -18,7 +18,9 @@ export interface PackageTeaser {
   priceLabel: string;
   quotaGb: number;
   quotaLabel: string;
+  durationDays: number;
   durationLabel: string;
+  connections: number | null;
   connectionsLabel: string | null;
 }
 
@@ -46,9 +48,9 @@ export interface LandingCatalogView {
 const PLATFORM_ORDER: AppReleasePlatform[] = ["android", "windows", "ios_guide"];
 
 const PLATFORM_TITLE: Record<AppReleasePlatform, string> = {
-  android: "Android",
-  windows: "Windows",
-  ios_guide: "iOS",
+  android: "أندرويد",
+  windows: "ويندوز",
+  ios_guide: "آيفون",
 };
 
 export function formatLandingInt(value: number): string {
@@ -86,7 +88,9 @@ function toTeaser(pkg: PublicPackage): PackageTeaser {
     priceLabel: formatLandingEgp(pkg.price_egp),
     quotaGb: pkg.traffic_quota_gb,
     quotaLabel: `${formatLandingInt(pkg.traffic_quota_gb)} GB`,
+    durationDays: pkg.duration_days,
     durationLabel: `${formatLandingInt(pkg.duration_days)} يوماً`,
+    connections,
     connectionsLabel:
       connections === null ? null : `${formatLandingInt(connections)} اتصال متزامن`,
   };
@@ -97,7 +101,7 @@ function unavailableNote(platform: AppReleasePlatform, offline: boolean): string
     return "تعذّر جلب الإصدار. افتح صفحة التحميل.";
   }
   if (platform === "ios_guide") {
-    return "ملف التصدير غير منشور بعد.";
+    return "ملف الكونفج غير منشور بعد.";
   }
   return "غير منشور بعد.";
 }

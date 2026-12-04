@@ -37,6 +37,11 @@ for (const theme of themes) {
       const opening = page.getByRole("region", { name: "الافتتاح" });
       await expect(opening.getByRole("heading", { level: 1 })).toContainText("اتصال");
       await expect(opening.getByRole("heading", { level: 1 })).toContainText("بضغطة");
+      await expect(opening.getByText("كونفج")).toBeVisible();
+
+      const bar = page.locator(".cinema-bar");
+      await expect(bar.getByRole("link", { name: "مُقْتَرِن VPN" })).toBeVisible();
+      await expect(bar.getByRole("button")).toBeVisible();
 
       const subscribe = opening.getByRole("link", { name: "اشترك الآن" });
       const download = opening.getByRole("link", { name: "حمّل التطبيق" });
@@ -67,6 +72,16 @@ for (const theme of themes) {
     });
   }
 }
+
+test("signal chapter shows payment marks and plain Arabic steps", async ({ page }) => {
+  await openLanding(page, "dark", 1440, 900);
+  const signal = page.locator("#chapter-signal");
+  await signal.scrollIntoViewIfNeeded();
+  await expect(signal.getByRole("heading", { level: 2 })).toContainText("أربع خطوات");
+  await expect(signal.getByRole("img", { name: "فودافون كاش" })).toBeVisible();
+  await expect(signal.getByRole("img", { name: "إنستاباي" })).toBeVisible();
+  await expect(page.getByText("VLESS")).toHaveCount(0);
+});
 
 test("morph chapter tells before/after connect story", async ({ page }) => {
   await openLanding(page, "light", 1440, 900);

@@ -7,17 +7,11 @@
     } catch {
       stored = null;
     }
-    var prefersDark =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var theme =
-      cookieMatch && (cookieMatch[1] === "dark" || cookieMatch[1] === "light")
-        ? cookieMatch[1]
-        : stored === "dark" || stored === "light"
-          ? stored
-          : prefersDark
-            ? "dark"
-            : "light";
+    var theme = cookieMatch
+      ? cookieMatch[1]
+      : stored === "dark" || stored === "light"
+        ? stored
+        : "dark";
 
     var root = document.documentElement;
     root.setAttribute("data-theme", theme);
@@ -27,7 +21,7 @@
       root.classList.remove("dark");
     }
   } catch {
-    document.documentElement.setAttribute("data-theme", "light");
-    document.documentElement.classList.remove("dark");
+    document.documentElement.setAttribute("data-theme", "dark");
+    document.documentElement.classList.add("dark");
   }
 })();

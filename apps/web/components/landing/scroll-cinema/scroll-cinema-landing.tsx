@@ -3,9 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
-import type { LandingCatalogView } from "@/components/landing/catalog-view";
-import type { PackageTeaser } from "@/components/landing/catalog-view";
-import { arDigits } from "@/components/landing/scroll-cinema/ar-digits";
+import {
+  CalendarDays,
+  Check,
+  Download,
+  FileCheck,
+  FileDown,
+  Gauge,
+  Monitor,
+  MonitorSmartphone,
+  Smartphone,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
+import type { LandingCatalogView, PackageTeaser } from "@/components/landing/catalog-view";
+import {
+  AR_DAYS,
+  AR_DEVICES,
+  arCount,
+  arDigits,
+} from "@/components/landing/scroll-cinema/ar-digits";
 import { CinemaOrbCanvas } from "@/components/landing/scroll-cinema/cinema-orb-canvas";
 import {
   useCinemaScroll,
@@ -14,86 +33,103 @@ import {
 import type { AppReleasePlatform } from "@/lib/public-catalog";
 import "./cinema.css";
 
-const MARQUEE_ITEMS = [
-  "VLESS Reality",
-  "فودافون كاش",
-  "إنستاباي",
-  "SHA-256",
-  "Android",
-  "Windows",
-  "iOS Export",
-  "محفظة EGP",
-] as const;
-
-const PLATFORM_AR: Record<AppReleasePlatform, string> = {
-  android: "أندرويد",
-  windows: "ويندوز",
-  ios_guide: "iOS",
-};
-
-function planMeta(teaser: PackageTeaser): string {
-  const parts = [`${teaser.quotaLabel.replace(" GB", " جيجا")}`];
-  if (teaser.connectionsLabel) {
-    const n = teaser.connectionsLabel.match(/^\d+/)?.[0];
-    if (n) parts.push(`${arDigits(n)} ${Number(n) === 1 ? "جهاز" : "أجهزة"}`);
-  }
-  return parts.join(" · ");
+interface PaymentMark {
+  id: "vodafone_cash" | "instapay";
+  name: string;
+  src: string;
+  alt: string;
+  width: number;
 }
 
-function DownloadIcon({ platform }: { platform: AppReleasePlatform }) {
-  if (platform === "android") {
-    return (
-      <svg className="icon dl-card__icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-        <rect width="14" height="20" x="5" y="2" rx="2" />
-        <path d="M12 18h.01" />
-      </svg>
-    );
+const PAYMENT_MARKS: readonly PaymentMark[] = [
+  {
+    id: "vodafone_cash",
+    name: "فودافون كاش",
+    src: "/assets/payments/vodafone-cash.svg",
+    alt: "فودافون كاش",
+    width: 240,
+  },
+  {
+    id: "instapay",
+    name: "إنستاباي",
+    src: "/assets/payments/instapay.svg",
+    alt: "إنستاباي",
+    width: 183,
+  },
+];
+
+const PAYMENT_NAMES = PAYMENT_MARKS.map((mark) => mark.name).join(" أو ");
+
+const HEADLINE = ["اتصال", "جاهز", "بضغطة", "واحدة"] as const;
+
+const OPENING_FACTS: ReadonlyArray<{ Icon: LucideIcon; text: string }> = [
+  { Icon: Wallet, text: `ادفع ب${PAYMENT_NAMES}` },
+  { Icon: MonitorSmartphone, text: "أندرويد وويندوز وآيفون" },
+  { Icon: FileCheck, text: "كونفج جاهز مع كل باقة" },
+];
+
+const MARQUEE_ITEMS = [
+  ...PAYMENT_MARKS.map((mark) => mark.name),
+  "رصيد بالجنيه",
+  "أندرويد",
+  "ويندوز",
+  "آيفون بملف كونفج",
+  "كونفج جاهز مع الباقة",
+  "اتصال بضغطة واحدة",
+] as const;
+
+const MORPH_PAINS = [
+  "رابط طويل يوصلك في شات وتنسخه بإيدك",
+  "تلصقه في تطبيق تاني وتستنى يشتغل",
+  "الإعدادات تتغير فتدوّر على رابط جديد",
+] as const;
+
+const MORPH_GAINS = [
+  "تسجّل دخول في تطبيق مُقْتَرِن",
+  "الكونفج بينزل من باقتك لوحده",
+  "تضغط اتصال وخلاص",
+] as const;
+
+const SIGNAL_STEPS: ReadonlyArray<{ title: string; sub: string }> = [
+  { title: "حساب", sub: "سجّل حسابك من التطبيق أو الموقع" },
+  { title: "شحن", sub: `حوّل ب${PAYMENT_NAMES}، والرصيد يتضاف بالجنيه` },
+  { title: "باقة", sub: "اختار السعة والمدة وعدد الأجهزة من رصيدك" },
+  { title: "اتصال", sub: "اضغط اتصال في التطبيق، أو خد ملف الكونفج لآيفون" },
+];
+
+const PLATFORM_CARD: Record<AppReleasePlatform, { Icon: LucideIcon; blurb: string }> = {
+  android: { Icon: Smartphone, blurb: "اتصال بضغطة من داخل التطبيق" },
+  windows: { Icon: Monitor, blurb: "نفس حسابك على الكمبيوتر" },
+  ios_guide: { Icon: FileDown, blurb: "ملف كونفج تفتحه في تطبيق اتصال على آيفون" },
+};
+
+function planFacts(teaser: PackageTeaser): ReadonlyArray<{ Icon: LucideIcon; label: string; value: string }> {
+  const facts = [
+    { Icon: Gauge, label: "السعة", value: `${arDigits(teaser.quotaGb)} جيجا` },
+    { Icon: CalendarDays, label: "المدة", value: arCount(teaser.durationDays, AR_DAYS) },
+  ];
+  if (teaser.connections !== null) {
+    facts.push({ Icon: MonitorSmartphone, label: "الأجهزة", value: arCount(teaser.connections, AR_DEVICES) });
   }
-  if (platform === "windows") {
-    return (
-      <svg className="icon dl-card__icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-        <rect width="18" height="18" x="3" y="3" rx="2" />
-        <path d="M3 9h18M9 21V9" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="icon dl-card__icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-      <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-3 6-6.91 0-5.46-3.64-10.29-7.5-13.18" />
-      <path d="M12 7c-1.1 0-2 .9-2 2v1h4V9c0-1.1-.9-2-2-2Z" />
-    </svg>
-  );
+  return facts;
 }
 
 export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }) {
-  const rootRef = useCinemaScroll(true);
+  const rootRef = useCinemaScroll();
   const morphPanelRef = React.useRef<HTMLDivElement>(null);
   useCinemaSpotlight(morphPanelRef);
 
   const teasers = catalog.packages.teasers;
-  const [selectedId, setSelectedId] = React.useState<number | null>(
-    () => teasers[0]?.id ?? null,
-  );
-  const [flippingIds, setFlippingIds] = React.useState<Set<number>>(new Set());
-
-  React.useEffect(() => {
-    if (teasers.length && (selectedId === null || !teasers.some((t) => t.id === selectedId))) {
-      setSelectedId(teasers[0]!.id);
-    }
-  }, [teasers, selectedId]);
-
+  const [selectedId, setSelectedId] = React.useState<number | null>(() => teasers[0]?.id ?? null);
   const selected = teasers.find((t) => t.id === selectedId) ?? teasers[0];
-  const featuredIndex =
-    teasers.length >= 2 ? 1 : teasers.length === 1 ? 0 : -1;
-
-  const onPlanChange = (id: number) => {
-    setSelectedId(id);
-    setFlippingIds(new Set(teasers.map((t) => t.id)));
-    window.setTimeout(() => setFlippingIds(new Set()), 400);
-  };
 
   return (
     <div ref={rootRef} className="scroll-cinema cinema-body">
+      <div className="cinema-watermark" aria-hidden>
+        <Image src="/assets/brand/muqtaren-symbol-white.svg" alt="" width={154} height={114} className="on-dark" />
+        <Image src="/assets/brand/muqtaren-symbol.svg" alt="" width={154} height={114} className="on-light" />
+      </div>
+
       <a className="skip-link" href="#chapter-signal">
         تخطّي العرض
       </a>
@@ -101,6 +137,28 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
       <div className="cinema-progress" aria-hidden>
         <span className="cinema-progress__bar" id="scroll-progress" />
       </div>
+
+      <header className="cinema-bar">
+        <Link href="/" className="cinema-bar__brand" aria-label="مُقْتَرِن VPN">
+          <Image
+            src="/assets/brand/logo-horizontal-white.png"
+            alt=""
+            width={694}
+            height={217}
+            className="cinema-bar__logo on-dark"
+            priority
+          />
+          <Image
+            src="/assets/brand/logo-horizontal.png"
+            alt=""
+            width={694}
+            height={218}
+            className="cinema-bar__logo on-light"
+            priority
+          />
+        </Link>
+        <ThemeToggle />
+      </header>
 
       <section
         className="chapter chapter--opening"
@@ -110,47 +168,39 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
       >
         <CinemaOrbCanvas />
         <div className="chapter__vignette" aria-hidden />
-        <div className="chapter__inner opening__stage">
-          <header className="opening__top">
-            <Image
-              src="/assets/brand/logo-horizontal-white.png"
-              alt="مُقْتَرِن VPN"
-              className="opening__logo"
-              id="opening-logo"
-              width={220}
-              height={56}
-              priority
-            />
-          </header>
+        <div className="opening__stage">
           <div className="opening__hero">
-            <p className="opening__eyebrow">مصر · جنيه · VLESS Reality</p>
             <h1 className="opening__headline" id="opening-headline">
-              {["اتصال", "مُدار", "بضغطة", "واحدة"].map((word) => (
+              {HEADLINE.map((word) => (
                 <span key={word} className="word" data-word>
                   {word}
                 </span>
               ))}
             </h1>
             <p className="opening__sub">
-              بدون لصق روابط يدوي — حساب واحد، محفظة بالجنيه، بروفايل ضمن الباقة.
+              بدون نسخ روابط ولا لصق إعدادات. حساب واحد، رصيد بالجنيه، والكونفج جاهز مع باقتك.
             </p>
             <nav className="opening__cta" aria-label="إجراءات رئيسية">
               <Link href="#chapter-download" className="btn-cinema btn-cinema--shimmer" id="cta-download-top">
                 <span className="btn-cinema__shine" aria-hidden />
-                <svg className="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" x2="12" y1="15" y2="3" />
-                </svg>
+                <Download size={22} strokeWidth={1.75} aria-hidden />
                 حمّل التطبيق
               </Link>
               <Link href="#chapter-packages" className="btn-cinema btn-cinema--press btn-cinema--outline" id="cta-subscribe-top">
                 اشترك الآن
               </Link>
             </nav>
+            <ul className="opening__facts" aria-label="باختصار">
+              {OPENING_FACTS.map(({ Icon, text }) => (
+                <li key={text}>
+                  <Icon size={20} strokeWidth={1.75} aria-hidden />
+                  {text}
+                </li>
+              ))}
+            </ul>
           </div>
           <p className="opening__scroll-hint" aria-hidden>
-            مرّر للأسفل · فيلم سكرول
+            مرّر لتشوف الخطوات
           </p>
         </div>
       </section>
@@ -170,14 +220,26 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
         aria-labelledby="morph-title"
       >
         <div className="morph-pin" id="morph-pin">
-          <div className="morph-panel spotlight-panel" id="spotlight-panel" ref={morphPanelRef}>
+          <div className="morph-panel spotlight-panel" ref={morphPanelRef}>
             <div className="spotlight" aria-hidden />
+            <h2 className="morph-title" id="morph-title">
+              من فوضى اللصق إلى اتصال نظيف
+            </h2>
             <div className="morph-panel__grid">
               <div className="morph-side morph-side--before" id="morph-before">
                 <p className="morph-label">قبل</p>
                 <div className="morph-card morph-card--mess">
-                  <code className="morph-code">vless://uuid@host:443?type=tcp&amp;security=reality…</code>
-                  <p className="morph-note">لصق يدوي، تحديثات متقطعة، أخطاء نسخ</p>
+                  <code className="morph-code" dir="ltr" aria-hidden>
+                    a7f3••••-••••-4c1e@••••••••:443?••••=••••&amp;••••=••••&amp;••••…
+                  </code>
+                  <ul className="morph-list">
+                    {MORPH_PAINS.map((text) => (
+                      <li key={text}>
+                        <X size={20} strokeWidth={1.75} aria-hidden />
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
               <div className="morph-side morph-side--after" id="morph-after">
@@ -185,15 +247,23 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
                 <div className="morph-card morph-card--clean">
                   <div className="connect-pulse">
                     <span className="connect-pulse__dot" aria-hidden />
-                    اتصال
+                    متصل
                   </div>
-                  <p className="morph-note">ضغطة واحدة داخل التطبيق — البروفايل من حسابك</p>
+                  <ul className="morph-list">
+                    {MORPH_GAINS.map((text) => (
+                      <li key={text} data-gain>
+                        <Check size={20} strokeWidth={1.75} aria-hidden />
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
-            <h2 className="morph-title" id="morph-title">
-              من فوضى اللصق إلى اتصال نظيف
-            </h2>
+            <p className="morph-define">
+              <strong>يعني إيه كونفج؟</strong> هو إعدادات الاتصال الخاصة بباقتك. إحنا بنجهّزه ونحدّثه،
+              وانت بتضغط اتصال بس.
+            </p>
           </div>
         </div>
       </section>
@@ -207,33 +277,40 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
         <div className="signal-pin" id="signal-pin">
           <div className="signal-stage">
             <div className="signal-copy">
-              <p className="eyebrow">مسار الإشارة</p>
-              <h2 id="signal-title">حساب → شحن → باقة → اتصال</h2>
-              <p className="signal-lead">كل خطوة بالجنيه المصري — فودافون كاش أو إنستاباي عبر جسر SMS.</p>
+              <p className="eyebrow">الخطوات</p>
+              <h2 id="signal-title">أربع خطوات وتكون متصل</h2>
+              <p className="signal-lead">
+                من التسجيل لحد ما تضغط اتصال. الدفع بالجنيه المصري، والكونفج بيوصلك جاهز.
+              </p>
+              <div className="pay-strip">
+                <p className="pay-strip__label">اشحن رصيدك عن طريق</p>
+                <ul className="pay-strip__marks" aria-label="طرق الدفع">
+                  {PAYMENT_MARKS.map((mark) => (
+                    <li key={mark.id} className="pay-strip__mark">
+                      <Image src={mark.src} alt={mark.alt} width={mark.width} height={64} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="pay-strip__note">الرصيد بيتضاف لحسابك بعد تأكيد التحويل.</p>
+              </div>
             </div>
-            <div className="tide-track" role="list" aria-label="خطوات الاشتراك">
-              <svg className="tide-track__svg" viewBox="0 0 48 400" preserveAspectRatio="none" aria-hidden>
-                <path className="tide-track__path-bg" d="M24 20 L24 380" />
-                <path className="tide-track__path-draw" id="signal-path-draw" d="M24 20 L24 380" />
-              </svg>
-              {[
-                { n: "١", title: "حساب", sub: "تسجيل برقم مصري" },
-                { n: "٢", title: "شحن", sub: "محفظة بالجنيه" },
-                { n: "٣", title: "باقة", sub: "سعة وأجهزة متزامنة" },
-                { n: "٤", title: "اتصال", sub: "تطبيق أو تصدير iOS" },
-              ].map((step, i) => (
-                <article key={step.title} className="tide-step" role="listitem" data-step={i}>
-                  <span className="tide-step__node">{step.n}</span>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.sub}</p>
-                  </div>
-                </article>
-              ))}
+            <div className="tide-track">
+              <span className="tide-track__rail" aria-hidden />
+              <span className="tide-track__fill" id="signal-fill" aria-hidden />
+              <ol className="tide-steps" aria-label="خطوات الاشتراك">
+                {SIGNAL_STEPS.map((step, i) => (
+                  <li key={step.title} className="tide-step">
+                    <span className="tide-step__node" aria-hidden>
+                      {arDigits(i + 1)}
+                    </span>
+                    <div>
+                      <h3>{step.title}</h3>
+                      <p>{step.sub}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <p className="signal-beam-label" aria-hidden>
-              VLESS Reality
-            </p>
           </div>
         </div>
       </section>
@@ -244,77 +321,78 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
         data-chapter="packages"
         aria-labelledby="packages-title"
       >
-        <div className="packages-pin" id="packages-pin">
-          <div className="packages-stage shell">
-            <div className="packages-head">
-              <h2 id="packages-title">اختر باقتك</h2>
-              <p>بالجنيه — تجديد ٣٠ يومًا · VLESS Reality ضمن كل باقة</p>
-            </div>
-
-            {catalog.packages.status === "offline" ? (
-              <p className="signal-lead" style={{ textAlign: "center" }}>
-                تعذّر الاتصال بقائمة الباقات.{" "}
-                <Link href="/packages" className="btn-cinema btn-cinema--outline" style={{ display: "inline-flex", marginTop: "0.5rem" }}>
-                  افتح صفحة الباقات
-                </Link>
-              </p>
-            ) : null}
-
-            {catalog.packages.status === "empty" ? (
-              <p className="signal-lead" style={{ textAlign: "center" }}>
-                لا توجد باقات منشورة حالياً.{" "}
-                <Link href="/packages">صفحة الباقات</Link>
-              </p>
-            ) : null}
-
-            {catalog.packages.status === "live" ? (
-              <>
-                <div className="plan-picker" role="radiogroup" aria-label="الباقات المنشورة">
-                  {teasers.map((teaser, index) => {
-                    const featured = index === featuredIndex;
-                    const checked = selectedId === teaser.id;
-                    return (
-                      <label key={teaser.id} className={`plan-card origin-card${featured ? " plan-card--featured" : ""}`}>
-                        <input
-                          type="radio"
-                          name="plan"
-                          className="plan-card__input"
-                          checked={checked}
-                          onChange={() => onPlanChange(teaser.id)}
-                          data-price={String(teaser.priceEgp)}
-                          data-label={teaser.name}
-                        />
-                        <span className={`plan-card__surface${featured ? " border-beam-wrap" : ""}`}>
-                          {featured ? <span className="border-beam" aria-hidden /> : null}
-                          <span className={`badge-ui${featured ? " badge-ui--gold" : ""}`}>
-                            {featured ? `${teaser.name} · الأكثر طلبًا` : teaser.name}
-                          </span>
-                          <span className="plan-card__price" aria-live="polite">
-                            <span className={`odometer${flippingIds.has(teaser.id) ? " is-flipping" : ""}`} data-odometer>
-                              {arDigits(teaser.priceEgp)}
-                            </span>
-                            <span className="plan-card__currency">ج.م</span>
-                          </span>
-                          <span className="plan-card__meta">{planMeta(teaser)}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-                <Link
-                  href="/packages"
-                  className="btn-cinema btn-cinema--shimmer plan-cta"
-                  id="plan-cta"
-                >
-                  {selected ? `اشترك في ${selected.name}` : "اشترك الآن"}
-                </Link>
-              </>
-            ) : (
-              <Link href="/packages" className="btn-cinema btn-cinema--shimmer plan-cta">
-                صفحة الباقات
-              </Link>
-            )}
+        <div className="packages-stage shell">
+          <div className="packages-head">
+            <p className="eyebrow">الباقات</p>
+            <h2 id="packages-title">اختر باقتك</h2>
+            <p>الأسعار بالجنيه المصري من قائمة الباقات المنشورة، وكل باقة معاها الكونفج الخاص بيها.</p>
           </div>
+
+          {catalog.packages.status === "offline" ? (
+            <p className="packages-state">تعذّر الاتصال بقائمة الباقات.</p>
+          ) : null}
+
+          {catalog.packages.status === "empty" ? (
+            <p className="packages-state">لا توجد باقات منشورة حالياً.</p>
+          ) : null}
+
+          {catalog.packages.status === "live" && selected ? (
+            <>
+              <div className="plan-picker" role="radiogroup" aria-label="الباقات المنشورة">
+                {teasers.map((teaser) => {
+                  const checked = selected.id === teaser.id;
+                  return (
+                    <label key={teaser.id} className="plan-card">
+                      <input
+                        type="radio"
+                        name="plan"
+                        className="plan-card__input"
+                        checked={checked}
+                        onChange={() => setSelectedId(teaser.id)}
+                      />
+                      <span className="plan-card__surface">
+                        {checked ? <span className="border-beam" aria-hidden /> : null}
+                        <span className="plan-card__name">{teaser.name}</span>
+                        <span className="plan-card__price">
+                          {arDigits(teaser.priceEgp)}
+                          <span className="plan-card__currency">ج.م</span>
+                        </span>
+                        <span className="plan-card__facts">
+                          {planFacts(teaser).map(({ Icon, label, value }) => (
+                            <span key={label} className="plan-fact">
+                              <Icon size={20} strokeWidth={1.75} aria-hidden />
+                              <span className="plan-fact__label">{label}</span>
+                              <span className="plan-fact__value">{value}</span>
+                            </span>
+                          ))}
+                        </span>
+                        {teaser.description ? (
+                          <span className="plan-card__desc">{teaser.description}</span>
+                        ) : null}
+                        <span className="plan-card__config">
+                          <Check size={20} strokeWidth={1.75} aria-hidden />
+                          الكونفج جاهز مع الباقة
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="plan-summary" aria-live="polite">
+                <span key={selected.id} className="plan-summary__text">
+                  اخترت {selected.name}: {arDigits(selected.priceEgp)} ج.م لمدة{" "}
+                  {arCount(selected.durationDays, AR_DAYS)}
+                </span>
+              </p>
+              <Link href="/packages" className="btn-cinema btn-cinema--shimmer plan-cta" id="plan-cta">
+                اشترك في {selected.name}
+              </Link>
+            </>
+          ) : (
+            <Link href="/packages" className="btn-cinema btn-cinema--shimmer plan-cta">
+              افتح صفحة الباقات
+            </Link>
+          )}
         </div>
       </section>
 
@@ -324,77 +402,53 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
         data-chapter="download"
         aria-labelledby="download-title"
       >
-        <div className="download-pin" id="download-pin">
-          <div className="download-stage shell">
-            <div className="download-copy">
-              <p className="eyebrow">التطبيق</p>
-              <h2 id="download-title">حمّل لمنصتك</h2>
-              <p>
-                SHA-256 يُنشر مع الإصدار عند الإطلاق — الروابط أدناه من الكتالوج المنشور.
-              </p>
-            </div>
-            <ul className="download-grid" aria-label="روابط التحميل" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {catalog.downloads.links.map((link) => {
-                const ready = link.external || link.platform === "ios_guide";
-                const pending = !link.external && link.platform !== "ios_guide";
-                const CardInner = (
-                  <>
+        <div className="download-stage shell">
+          <div className="download-copy">
+            <p className="eyebrow">التطبيق</p>
+            <h2 id="download-title">حمّل لجهازك</h2>
+            <p>تطبيق رسمي لأندرويد وويندوز، وملف كونفج جاهز لآيفون. الروابط من آخر إصدار منشور.</p>
+          </div>
+          <ul className="download-grid" aria-label="روابط التحميل">
+            {catalog.downloads.links.map((link) => {
+              const { Icon, blurb } = PLATFORM_CARD[link.platform];
+              return (
+                <li key={link.platform}>
+                  <article
+                    className={`dl-card${link.external ? " dl-card--ready" : ""}`}
+                    data-platform={link.platform}
+                  >
                     <div className="dl-ring-wrap">
                       <svg className="dl-ring" viewBox="0 0 120 120" aria-hidden>
                         <circle className="dl-ring__track" cx="60" cy="60" r="52" />
-                        <circle
-                          className={`dl-ring__arc${ready && link.platform === "ios_guide" ? " dl-ring__arc--full" : ""}`}
-                          cx="60"
-                          cy="60"
-                          r="52"
-                        />
+                        <circle className="dl-ring__arc" cx="60" cy="60" r="52" />
                       </svg>
-                      <DownloadIcon platform={link.platform} />
+                      <Icon className="dl-card__icon" size={28} strokeWidth={1.75} aria-hidden />
                     </div>
-                    <h3>{PLATFORM_AR[link.platform]}</h3>
-                    <p className={`dl-status${pending ? " dl-status--pending" : " dl-status--ok"}`}>
+                    <h3>{link.title}</h3>
+                    <p className="dl-card__blurb">{blurb}</p>
+                    <p className={`dl-status${link.external ? " dl-status--ok" : " dl-status--pending"}`}>
                       {link.note}
                       {link.sizeLabel ? ` · ${link.sizeLabel}` : ""}
                     </p>
-                  </>
-                );
-                return (
-                  <li key={link.platform}>
-                    <article
-                      className={`dl-card origin-card${ready ? " dl-card--ready" : ""}`}
-                      data-platform={link.platform}
-                    >
-                      {link.external ? (
-                        <a
-                          href={link.href}
-                          className="dl-card__link"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "inherit", textDecoration: "none" }}
-                        >
-                          {CardInner}
-                          <span className="btn-cinema btn-cinema--outline" style={{ marginTop: "0.75rem", width: "100%" }}>
-                            {link.action}
-                          </span>
-                        </a>
-                      ) : (
-                        <>
-                          {CardInner}
-                          <Link
-                            href={link.href}
-                            className="btn-cinema btn-cinema--outline"
-                            style={{ marginTop: "0.75rem", width: "100%", display: "flex" }}
-                          >
-                            {link.action}
-                          </Link>
-                        </>
-                      )}
-                    </article>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        className="btn-cinema btn-cinema--outline dl-card__action"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.action}
+                      </a>
+                    ) : (
+                      <Link href={link.href} className="btn-cinema btn-cinema--outline dl-card__action">
+                        {link.action}
+                      </Link>
+                    )}
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
@@ -404,24 +458,24 @@ export function ScrollCinemaLanding({ catalog }: { catalog: LandingCatalogView }
         data-chapter="closing"
         aria-labelledby="closing-title"
       >
-        <div className="closing-pin" id="closing-pin">
-          <div className="closing-stage">
-            <h2 id="closing-title">جاهز تربط الفكرة بالتنفيذ؟</h2>
-            <p className="closing-lead">دفع محلي، بروفايل مُدار، بدون وعود مبالغ فيها عن الإصدارات.</p>
-            <nav className="closing-rail" aria-label="إجراءات ختامية">
-              <Link href="/download" className="btn-cinema btn-cinema--shimmer">
-                <span className="btn-cinema__shine" aria-hidden />
-                حمّل التطبيق
-              </Link>
-              <Link href="/packages" className="btn-cinema btn-cinema--press btn-cinema--gold">
-                اشترك في الباقة
-              </Link>
-            </nav>
-            <p className="closing-attrib">
-              <Image src="/assets/brand/favicon.svg" alt="" width={20} height={20} />
-              مُقْتَرِن للحلول الرقمية
-            </p>
-          </div>
+        <div className="closing-stage">
+          <h2 id="closing-title">جاهز تتصل؟</h2>
+          <p className="closing-lead">
+            اشحن بالجنيه، اختار باقتك، والكونفج يوصلك جاهز. من غير لصق ولا إعداد.
+          </p>
+          <nav className="closing-rail" aria-label="إجراءات ختامية">
+            <Link href="/download" className="btn-cinema btn-cinema--shimmer">
+              <span className="btn-cinema__shine" aria-hidden />
+              حمّل التطبيق
+            </Link>
+            <Link href="/packages" className="btn-cinema btn-cinema--press btn-cinema--gold">
+              اشترك في الباقة
+            </Link>
+          </nav>
+          <p className="closing-attrib">
+            <Image src="/assets/brand/favicon.svg" alt="" width={20} height={20} />
+            مُقْتَرِن للحلول الرقمية · نربط الفكرة بالتنفيذ
+          </p>
         </div>
       </section>
     </div>

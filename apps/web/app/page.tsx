@@ -6,9 +6,9 @@ import { fetchPublicPackages, fetchPublicReleases } from "@/lib/public-catalog";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "اتصال مُدار بضغطة واحدة",
+  title: "اتصال جاهز بضغطة واحدة",
   description:
-    "مُقْتَرِن VPN: اتصال VLESS Reality دون لصق الإعدادات، باقات بالجنيه المصري عبر فودافون كاش وإنستاباي، وتطبيقات Android وWindows مع ملف تصدير لـ iOS.",
+    "مُقْتَرِن VPN: اتصال بضغطة واحدة من غير لصق إعدادات. باقات بالجنيه المصري تدفعها بفودافون كاش أو إنستاباي، وتطبيقات أندرويد وويندوز، وملف كونفج لآيفون.",
 };
 
 export default async function HomePage() {
